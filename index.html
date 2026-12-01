@@ -5,11 +5,11 @@
 <meta name="theme-color" content="#101116"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><title>AI Stream Clipper</title>
 <style>
 :root{color-scheme:dark;--bg:#101116;--panel:#1a1c24;--line:#2b2e39;--muted:#a5a8b5;--accent:#8b7cff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f6fa;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:760px;margin:auto;padding:20px 16px 44px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#8b7cff,#4d8dff);display:grid;place-items:center;font-size:22px}.sub,.hint{color:var(--muted);font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:14px 0}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.step{color:#bcb4ff;font-size:12px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}.file{display:block;width:100%;padding:14px;border:1px dashed #55596a;border-radius:12px;background:#14161d;color:#fff}video{width:100%;max-height:280px;background:#000;border-radius:12px;margin-top:12px}label{display:block;font-size:13px;color:#d7d8e0;margin:12px 0 6px}input[type=number],input[type=text],select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#11131a;color:#fff;font:inherit}input[type=range]{width:100%;accent-color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#pv{display:block;width:100%;max-width:270px;margin:12px auto 0;aspect-ratio:9/16;background:#08090c;border:1px solid #444;border-radius:14px}.btn{width:100%;border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:750;color:white;background:var(--accent);margin-top:12px}.btn:disabled{opacity:.45}.secondary{background:#303341}.status{white-space:pre-wrap;color:#d8d4ff;font-size:13px;margin-top:10px}.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none}.warning{border-left:3px solid #e4b85b;padding-left:11px}.item{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}.item a{color:#c9c2ff;word-break:break-all}.chk{display:flex;gap:8px;align-items:center;margin-top:12px}
-</style></head>
+#pv{touch-action:none;cursor:grab}</style></head>
 <body><main>
 <div class="brand"><div class="logo">✂</div><div><h1>AI Stream Clipper</h1><div class="sub">Turn gaming streams into vertical shorts</div></div></div>
 
-<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div></div>
+<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
 
 <div class="panel"><div class="step">STEP 2</div><h2>Auto-split into shorts</h2>
 <div class="grid"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min="1" step="0.1" value="30"></div></div>
@@ -17,19 +17,20 @@
 <div class="small" id="plan">Load a video to see the plan.</div>
 <div class="small">The range is cut into equal pieces, each no longer than the length above (and never under 10 s unless the range itself is shorter). Leave start and end alone to split the whole video.</div></div>
 
-<div class="panel"><div class="step">STEP 3</div><h2>Layout: facecam and gameplay</h2>
+<div class="panel hidden" id="tvPanel"><div class="step">TV SHOW MODE</div><h2>Find funny and shocking moments</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><button class="btn secondary" id="find" disabled>Find moments</button><div id="found"></div><div class="small">Moments are found by listening for laughter, applause, gasps and sudden loud sounds, not by understanding the jokes, so review the list and untick misses. Shorts are 9:16, which works for TikTok, YouTube Shorts and Instagram Reels. Only clip shows you have the rights to post.</div></div>
+<div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout: facecam and gameplay</h2><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox">
 <label for="layout">Facecam position</label><select id="layout"><option value="top">Top, gameplay below</option><option value="bottom">Bottom, gameplay above</option><option value="corner">Corner overlay on full gameplay</option></select>
 <div id="cornerBox" class="hidden"><label for="corner">Corner</label><select id="corner"><option value="tl">Top left</option><option value="tr" selected>Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
 <label for="fs"><span id="fsLabel">Facecam height (% of short)</span>: <b id="fsVal">30</b>%</label><input id="fs" type="range" min="15" max="60" value="30">
 <label>Where the facecam is in your original video (%)</label>
 <div class="grid"><div><label for="fx">Left</label><input id="fx" type="number" min="0" max="99" value="0"></div><div><label for="fy">Top</label><input id="fy" type="number" min="0" max="99" value="0"></div><div><label for="fw">Width</label><input id="fw" type="number" min="1" max="100" value="30"></div><div><label for="fh">Height</label><input id="fh" type="number" min="1" max="100" value="35"></div></div>
-<label for="gx">Gameplay framing: left to right</label><input id="gx" type="range" min="0" max="100" value="50">
+</div><label for="gx">Gameplay framing: left to right</label><input id="gx" type="range" min="0" max="100" value="50">
 <label for="gy">Gameplay framing: up to down</label><input id="gy" type="range" min="0" max="100" value="50">
 <label for="gz">Gameplay zoom: <b id="gzVal">1.0</b>x</label><input id="gz" type="range" min="1" max="3" step="0.1" value="1">
 <canvas id="pv" width="720" height="1280"></canvas>
-<div class="small" style="text-align:center;margin-top:6px">Live preview of the current video frame</div></div>
+<div class="small" style="text-align:center;margin-top:6px">Drag the boxes to move them. Drag a box by its bottom-right corner to resize. Gameplay is purple, facecam is yellow.</div></div>
 
-<div class="panel"><div class="step">STEP 4</div><h2>Caption (optional)</h2><label for="caption">Text shown on every short</label><input id="caption" type="text" placeholder="Type a caption…"><div class="small">Automatic speech captions are not included yet.</div></div>
+<div class="panel"><div class="step">STEP 4</div><h2>Captions</h2><label class="chk"><input type="checkbox" id="autocap"> Auto captions from speech (English; downloads a small AI model once)</label><label for="caption">Manual caption text</label><input id="caption" type="text" placeholder="Type a caption…"><div class="small">Used on every short when auto captions are off.</div></div>
 
 <div class="panel"><div class="step">STEP 5</div><h2>Render all shorts</h2>
 <div class="small warning">Rendering runs in real time: a 30 minute video takes about 30 minutes. Keep this tab open and on screen. Close other tabs first.</div>
@@ -39,56 +40,90 @@
 <div class="small">Exports WebM files. Your browser may ask permission to download multiple files; allow it.</div>
 </main>
 <script>
-const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),ctx=pv.getContext('2d');
-let url=null,busy=false,cancel=false;
+const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),ctx=pv.getContext('2d'),W=720,H=1280;
+let url=null,busy=false,cancel=false,B={f:[0,0,W,384],g:[0,384,W,896]},drag=null,moments=[],capG=[],capBase=0,asr=null;
 const num=(id,d)=>{const x=Number($(id).value);return Number.isFinite(x)?x:d};
-const say=t=>$('status').textContent=t;
-
-function plan(){const dur=v.duration||0,s=Math.max(0,num('start',0)),e=Math.min(dur,num('end',dur)),t=e-s,L=Math.min(30,Math.max(10,num('len',30)));if(!(t>=1))return null;const n=Math.max(1,Math.ceil(t/L));return{s,e,t,n,seg:t/n}}
-function refresh(){const p=plan(),c=$('layout').value==='corner';$('lenVal').textContent=num('len',30)+' s';$('fsVal').textContent=num('fs',30);$('gzVal').textContent=num('gz',1).toFixed(1);$('cornerBox').classList.toggle('hidden',!c);$('fsLabel').textContent=c?'Facecam width (% of short)':'Facecam height (% of short)';$('plan').textContent=p?`${p.n} shorts of about ${p.seg.toFixed(1)} s each. Estimated render time: ${Math.ceil(p.t/60)} min.`:'Load a video to see the plan.'}
+const say=t=>$('status').textContent=t,tv=()=>$('mode').value==='tv',fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const rng=()=>({s:Math.max(0,num('start',0)),e:Math.min(v.duration||0,num('end',v.duration||0)),L:Math.min(30,Math.max(10,num('len',30)))});
+function plan(){const{s,e,L}=rng(),t=e-s;if(!(t>=1))return null;const n=Math.max(1,Math.ceil(t/L));return{s,e,t,n,seg:t/n}}
+function resetBoxes(){const L=$('layout').value,sz=num('fs',30)/100,fh=H*sz,cp=$('corner').value,ar=(num('fw',30)*(v.videoWidth||16))/Math.max(1,num('fh',35)*(v.videoHeight||9));
+if(L==='top')B={f:[0,0,W,fh],g:[0,fh,W,H-fh]};else if(L==='bottom')B={g:[0,0,W,H-fh],f:[0,H-fh,W,fh]};else{const w=W*sz,h=w/ar,m=30;B={g:[0,0,W,H],f:[cp[1]==='l'?m:W-w-m,cp[0]==='t'?m+40:H-h-m-40,w,h]}}}
+function refresh(){const p=plan(),t=tv(),f=$('useFace').checked;$('lenVal').textContent=num('len',30)+' s';$('fsVal').textContent=num('fs',30);$('gzVal').textContent=num('gz',1).toFixed(1);
+$('cornerBox').classList.toggle('hidden',$('layout').value!=='corner');$('fsLabel').textContent=$('layout').value==='corner'?'Facecam width (% of short)':'Facecam height (% of short)';
+$('tvPanel').classList.toggle('hidden',!t);$('layoutPanel').classList.toggle('hidden',t);$('faceBox').classList.toggle('hidden',!f);
+$('plan').textContent=t?'TV mode: Find moments will scan the range above, using the short length from the slider.':p?`${p.n} shorts of about ${p.seg.toFixed(1)} s each. Estimated render time: ${Math.ceil(p.t/60)} min.`:'Load a video to see the plan.'}
 
 function cover(sx,sy,sw,sh,r,fx,fy,z){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=sw,ch=sh;if(sw/sh>t)cw=sh*t;else ch=sw/t;cw/=z;ch/=z;ctx.drawImage(v,sx+(sw-cw)*fx,sy+(sh-ch)*fy,cw,ch,dx,dy,dw,dh)}
-function draw(){if(!v.videoWidth)return;const W=720,H=1280,vw=v.videoWidth,vh=v.videoHeight,L=$('layout').value,sz=num('fs',30)/100,cp=$('corner').value;
-const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)/100*vh),cw=Math.max(1,Math.min(vw-cx,num('fw',30)/100*vw)),ch=Math.max(1,Math.min(vh-cy,num('fh',35)/100*vh));
-let g,f;const fh=H*sz;
-if(L==='top'){f=[0,0,W,fh];g=[0,fh,W,H-fh]}else if(L==='bottom'){g=[0,0,W,H-fh];f=[0,H-fh,W,fh]}else{const w=W*sz,h=w*ch/cw,m=30;g=[0,0,W,H];f=[cp[1]==='l'?m:W-w-m,cp[0]==='t'?m+40:H-h-m-40,w,h]}
-ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
-cover(0,0,vw,vh,g,num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
-cover(cx,cy,cw,ch,f,.5,.5,1);
-if(L==='corner'){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(f[0],f[1],f[2],f[3])}
-const cap=$('caption').value.trim();
-if(cap){ctx.font='bold 36px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const lines=[];let line='';for(const w of cap.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>660&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);const sh=lines.slice(0,2),base=L==='top'?H-60:L==='bottom'?H-fh-30:(cp[0]==='b'?150:H-60);sh.forEach((t,i)=>{const y=base-(sh.length-1-i)*43;ctx.strokeText(t,W/2,y);ctx.fillText(t,W/2,y)})}}
+function words(text,y,size){ctx.font=`900 ${size}px system-ui`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>650&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,2).forEach((t,i,a)=>{const yy=y-(a.length-1-i)*size*1.2;ctx.strokeText(t,W/2,yy);ctx.fillText(t,W/2,yy)})}
+function draw(){if(!v.videoWidth)return;const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+if(tv()){ctx.filter='blur(30px)';cover(0,0,vw,vh,[-60,-60,W+120,H+120],.5,.5,1);ctx.filter='none';const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
+else{cover(0,0,vw,vh,B.g,num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
+if(face){const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)/100*vh),cw=Math.max(1,Math.min(vw-cx,num('fw',30)/100*vw)),ch=Math.max(1,Math.min(vh-cy,num('fh',35)/100*vh));cover(cx,cy,cw,ch,B.f,.5,.5,1);if(B.f[2]<W-1){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(...B.f)}}}
+const t=v.currentTime-capBase,g=capG.filter(x=>x.s<=t).pop();
+if(capG.length){if(g&&t<g.e+.4)words(g.t.toUpperCase(),H*.72,60)}else{const cap=$('caption').value.trim();if(cap)words(cap,H-60,36)}
+if(!busy&&!tv()){ctx.setLineDash([14,9]);ctx.lineWidth=3;for(const k of face?['g','f']:['g']){ctx.strokeStyle=k==='f'?'#ffd24d':'#8b7cff';ctx.strokeRect(...B[k]);ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(B[k][0]+B[k][2]-26,B[k][1]+B[k][3]-26,26,26)}ctx.setLineDash([])}}
 
-$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
-v.onloadedmetadata=()=>{$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;refresh();draw()};v.src=url});
-document.querySelector('main').addEventListener('input',()=>{if(!busy){refresh();draw()}});
+const pt=e=>{const r=pv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+pv.addEventListener('pointerdown',e=>{if(busy||tv())return;const[x,y]=pt(e);for(const k of $('useFace').checked?['f','g']:['g']){const r=B[k];if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]){drag={k,x,y,r:[...r],rs:x>r[0]+r[2]-70&&y>r[1]+r[3]-70};pv.setPointerCapture(e.pointerId);e.preventDefault();return}}});
+pv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e),d=drag,r=B[d.k];if(d.rs){r[2]=Math.max(120,d.r[2]+x-d.x);r[3]=Math.max(120,d.r[3]+y-d.y)}else{r[0]=d.r[0]+x-d.x;r[1]=d.r[1]+y-d.y}draw()});
+pv.addEventListener('pointerup',()=>drag=null);
+
+$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
+v.onloadedmetadata=()=>{$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=$('find').disabled=false;resetBoxes();refresh();draw()};v.src=url});
+document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();refresh();draw()});
 $('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
 v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});
+const seek=t=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,8000)});
 
-function seek(t){return new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,8000)})}
-async function recordClip(a,b,mime){v.pause();await seek(a);draw();
-const stream=pv.captureStream(30);try{(v.captureStream?v.captureStream():v.mozCaptureStream()).getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+async function analyse(){if(busy)return;const{s,e,L}=rng();if(!(e-s>=10)){say('Choose a range of at least 10 seconds.');return}
+busy=cancel=false;busy=true;$('find').disabled=$('render').disabled=true;$('cancel').classList.remove('hidden');$('found').innerHTML='';moments=[];
+const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=2048;const td=new Float32Array(2048),fd=new Uint8Array(1024),feat=[];
+try{ac.createMediaStreamSource(new MediaStream(v.captureStream().getAudioTracks())).connect(an);v.muted=true;v.playbackRate=4;await seek(s);await v.play();
+await new Promise(r=>{const t=setInterval(()=>{an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);let q=0;for(const x of td)q+=x*x;const db=20*Math.log10(Math.sqrt(q/2048)+1e-6);let hi=0,all=1;for(let i=0;i<1024;i++){all+=fd[i];if(i>=85)hi+=fd[i]}
+const i=Math.floor(v.currentTime-s),f=db+10*hi/all;if(i>=0)feat[i]=Math.max(feat[i]??-120,f);say(`Scanning for funny and shocking moments… ${Math.round((v.currentTime-s)/(e-s)*100)}%`);if(cancel||v.currentTime>=e||v.ended){clearInterval(t);r()}},120)});
+v.pause();const n=Math.ceil(e-s),F=Array.from({length:n},(_,i)=>feat[i]??-120);
+if(Math.max(...F)<-90)throw new Error('could not read the audio of this video.');
+const sc=F.map((f,i)=>{let b=0,c=0;for(let j=Math.max(0,i-30);j<i-3;j++){b+=F[j];c++}return c?f-b/c:0});
+const pick=[];for(const i of sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a])){if(pick.length>=num('count',10)||sc[i]<3)break;if(pick.every(j=>Math.abs(j-i)>L))pick.push(i)}
+moments=pick.sort((a,b)=>a-b).map(i=>{const a=Math.max(s,Math.min(s+i-L*.6,e-L));return{a,b:Math.min(e,a+L),sc:sc[i],on:true}});
+$('found').innerHTML=moments.length?'':'<div class="small">No standout moments found. Try a longer range.</div>';
+moments.forEach(m=>{const l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.checked=true;c.onchange=()=>m.on=c.checked;l.append(c,` ${fmt(m.a)} to ${fmt(m.b)} · strength ${m.sc.toFixed(0)}`);$('found').append(l)});
+say(`Found ${moments.length} moments. Untick any you do not want, then press Render.`)}
+catch(x){say('Scan failed: '+x.message)}
+finally{v.muted=false;v.playbackRate=1;v.pause();ac.close();busy=false;$('find').disabled=$('render').disabled=false;$('cancel').classList.add('hidden')}}
+$('find').addEventListener('click',analyse);
+
+async function grabAudio(a,b){await seek(a);const ac=new AudioContext({sampleRate:16000}),src=ac.createMediaStreamSource(new MediaStream(v.captureStream().getAudioTracks())),sp=ac.createScriptProcessor(4096,1,1),buf=[];
+sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(sp);sp.connect(ac.destination);v.muted=true;await v.play();
+await new Promise(r=>{const t=setInterval(()=>{if(cancel||v.currentTime>=b||v.ended){clearInterval(t);r()}},100)});v.pause();v.muted=false;sp.disconnect();src.disconnect();await ac.close();
+const o=new Float32Array(buf.reduce((x,c)=>x+c.length,0));let p=0;for(const c of buf){o.set(c,p);p+=c.length}return o}
+async function captions(a,b){if(!asr){say('Loading speech model (first time only, about 40 MB)…');const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')}
+const pcm=await grabAudio(a,b);if(cancel)return[];const out=await asr(pcm,{return_timestamps:'word'}),w=(out.chunks||[]).map(c=>({t:c.text.trim(),s:c.timestamp[0],e:c.timestamp[1]??c.timestamp[0]+.4})).filter(x=>x.t),g=[];
+for(let i=0;i<w.length;i+=3){const x=w.slice(i,i+3);g.push({t:x.map(y=>y.t).join(' '),s:x[0].s,e:x[x.length-1].e})}return g}
+
+async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(30);try{(v.captureStream?v.captureStream():v.mozCaptureStream()).getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
 const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}));rec.onerror=()=>rej(new Error('Recording failed.'))});
-rec.start(1000);await v.play();
-const tick=()=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}draw();requestAnimationFrame(tick)};tick();return done}
-
+rec.start(1000);await v.play();const tick=()=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}draw();requestAnimationFrame(tick)};tick();return done}
 function addItem(name,blob,sec){const u=URL.createObjectURL(blob),row=document.createElement('div');row.className='item';const a=document.createElement('a');a.href=u;a.download=name;a.textContent=name;const m=document.createElement('span');m.textContent=`${sec.toFixed(0)} s · ${(blob.size/1048576).toFixed(1)} MB`;row.append(a,m);$('list').append(row);
 if($('auto').checked){a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.removeAttribute('href');m.textContent+=' · downloaded'},60000)}}
 
 $('cancel').addEventListener('click',()=>{cancel=true;say('Stopping…')});
-$('render').addEventListener('click',async()=>{if(busy)return;const p=plan();if(!p){say('Choose an end time after the start time.');return}
+$('render').addEventListener('click',async()=>{if(busy)return;let segs;
+if(tv()){segs=moments.filter(m=>m.on);if(!segs.length){say('Press Find moments first, and leave at least one ticked.');return}}
+else{const p=plan();if(!p){say('Choose an end time after the start time.');return}segs=Array.from({length:p.n},(_,i)=>({a:p.s+i*p.seg,b:p.s+(i+1)*p.seg}))}
 if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){say('This browser does not support in-browser video export. Try Chrome.');return}
 const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mime){say('WebM recording is not supported in this browser.');return}
 busy=true;cancel=false;$('render').disabled=true;$('cancel').classList.remove('hidden');$('list').innerHTML='';
 let lock;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
 const base=($('file').files[0].name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_');let done=0;
-try{for(let i=0;i<p.n&&!cancel;i++){const a=p.s+i*p.seg,b=a+p.seg,name=`${base}_short_${String(i+1).padStart(3,'0')}.webm`;say(`Rendering short ${i+1} of ${p.n}…\nKeep this tab open.`);const blob=await recordClip(a,b,mime);if(cancel)break;addItem(name,blob,b-a);done++}
-say(cancel?`Stopped after ${done} of ${p.n} shorts.`:`Finished: ${done} shorts exported.`)}
+try{for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],name=`${base}_short_${String(i+1).padStart(3,'0')}.webm`;capG=[];capBase=a;
+if($('autocap').checked){say(`Short ${i+1} of ${segs.length}: listening and writing captions…`);capG=await captions(a,b);if(cancel)break}
+say(`Rendering short ${i+1} of ${segs.length}…\nKeep this tab open.`);const blob=await recordClip(a,b,mime);capG=[];if(cancel)break;addItem(name,blob,b-a);done++}
+say(cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)}
 catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
-finally{busy=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}}});
+finally{capG=[];busy=false;v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 refresh();
 </script></body></html>
-  
