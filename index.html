@@ -17,7 +17,7 @@
 <div class="small" id="plan">Load a video to see the plan.</div>
 <div class="small">The range is cut into equal pieces, each no longer than the length above (and never under 10 s unless the range itself is shorter). Leave start and end alone to split the whole video.</div></div>
 
-<div class="panel hidden" id="tvPanel"><div class="step">TV SHOW MODE</div><h2>Find funny and shocking moments</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><button class="btn secondary" id="find" disabled>Find moments</button><div id="found"></div><div class="small">Moments are found by listening for laughter, applause, gasps and sudden loud sounds, not by understanding the jokes, so review the list and untick misses. Shorts are 9:16, which works for TikTok, YouTube Shorts and Instagram Reels. Only clip shows you have the rights to post.</div></div>
+<div class="panel hidden" id="tvPanel"><div class="step">TV SHOW MODE</div><h2>Find funny and shocking moments</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><button class="btn secondary" id="find">Find moments</button><div class="status" id="tvStatus"></div><div id="found"></div><div class="small">Moments are found by listening for laughter, applause, gasps and sudden loud sounds, not by understanding the jokes, so review the list and untick misses. Shorts are 9:16, which works for TikTok, YouTube Shorts and Instagram Reels. Only clip shows you have the rights to post.</div></div>
 <div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout: facecam and gameplay</h2><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox">
 <label for="layout">Facecam position</label><select id="layout"><option value="top">Top, gameplay below</option><option value="bottom">Bottom, gameplay above</option><option value="corner">Corner overlay on full gameplay</option></select>
 <div id="cornerBox" class="hidden"><label for="corner">Corner</label><select id="corner"><option value="tl">Top left</option><option value="tr" selected>Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
@@ -41,9 +41,9 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),ctx=pv.getContext('2d'),W=720,H=1280;
-let url=null,busy=false,cancel=false,B={f:[0,0,W,384],g:[0,384,W,896]},drag=null,moments=[],capG=[],capBase=0,asr=null;
+let url=null,busy=false,cancel=false,B={f:[0,0,W,384],g:[0,384,W,896]},drag=null,GR=null,moments=[],capG=[],capBase=0,asr=null;
 const num=(id,d)=>{const x=Number($(id).value);return Number.isFinite(x)?x:d};
-const say=t=>$('status').textContent=t,tv=()=>$('mode').value==='tv',fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const say=t=>{$('status').textContent=t;$('tvStatus').textContent=t},tv=()=>$('mode').value==='tv',fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const rng=()=>({s:Math.max(0,num('start',0)),e:Math.min(v.duration||0,num('end',v.duration||0)),L:Math.min(30,Math.max(10,num('len',30)))});
 function plan(){const{s,e,L}=rng(),t=e-s;if(!(t>=1))return null;const n=Math.max(1,Math.ceil(t/L));return{s,e,t,n,seg:t/n}}
 function resetBoxes(){const L=$('layout').value,sz=num('fs',30)/100,fh=H*sz,cp=$('corner').value,ar=(num('fw',30)*(v.videoWidth||16))/Math.max(1,num('fh',35)*(v.videoHeight||9));
@@ -69,39 +69,40 @@ pv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e),d=drag,r=
 pv.addEventListener('pointerup',()=>drag=null);
 
 $('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
-v.onloadedmetadata=()=>{$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=$('find').disabled=false;resetBoxes();refresh();draw()};v.src=url});
+v.onloadedmetadata=()=>{$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw()};v.src=url});
 document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();refresh();draw()});
 $('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
 v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});
 const seek=t=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,8000)});
 
-async function analyse(){if(busy)return;const{s,e,L}=rng();if(!(e-s>=10)){say('Choose a range of at least 10 seconds.');return}
+async function graph(){if(!GR){const ac=new AudioContext(),src=ac.createMediaElementSource(v),an=ac.createAnalyser(),mon=ac.createGain(),zero=ac.createGain(),dst=ac.createMediaStreamDestination();an.fftSize=2048;zero.gain.value=0;src.connect(an);an.connect(zero);zero.connect(ac.destination);src.connect(mon);mon.connect(ac.destination);src.connect(dst);GR={ac,src,an,mon,zero,dst}}if(GR.ac.state==='suspended')await GR.ac.resume();return GR}
+async function analyse(){if(busy)return;if(!v.duration){say('Choose a stream video in Step 1 first.');return}const{s,e,L}=rng();if(!(e-s>=10)){say('Choose a range of at least 10 seconds.');return}
 busy=cancel=false;busy=true;$('find').disabled=$('render').disabled=true;$('cancel').classList.remove('hidden');$('found').innerHTML='';moments=[];
-const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=2048;const td=new Float32Array(2048),fd=new Uint8Array(1024),feat=[];
-try{ac.createMediaStreamSource(new MediaStream(v.captureStream().getAudioTracks())).connect(an);v.muted=true;v.playbackRate=4;await seek(s);await v.play();
+const td=new Float32Array(2048),fd=new Uint8Array(1024),feat=[];
+try{const an=(await graph()).an;GR.mon.gain.value=0;v.playbackRate=4;await seek(s);await v.play();
 await new Promise(r=>{const t=setInterval(()=>{an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);let q=0;for(const x of td)q+=x*x;const db=20*Math.log10(Math.sqrt(q/2048)+1e-6);let hi=0,all=1;for(let i=0;i<1024;i++){all+=fd[i];if(i>=85)hi+=fd[i]}
-const i=Math.floor(v.currentTime-s),f=db+10*hi/all;if(i>=0)feat[i]=Math.max(feat[i]??-120,f);say(`Scanning for funny and shocking moments… ${Math.round((v.currentTime-s)/(e-s)*100)}%`);if(cancel||v.currentTime>=e||v.ended){clearInterval(t);r()}},120)});
+const i=Math.floor(v.currentTime-s),f=db+10*hi/all;if(i>=0)feat[i]=Math.max(feat[i]??-120,f);say(`Scanning for funny and shocking moments… ${Math.round((v.currentTime-s)/(e-s)*100)}%`);if(cancel||v.currentTime>=e||v.ended){clearInterval(t);r()}},50)});
 v.pause();const n=Math.ceil(e-s),F=Array.from({length:n},(_,i)=>feat[i]??-120);
 if(Math.max(...F)<-90)throw new Error('could not read the audio of this video.');
 const sc=F.map((f,i)=>{let b=0,c=0;for(let j=Math.max(0,i-30);j<i-3;j++){b+=F[j];c++}return c?f-b/c:0});
-const pick=[];for(const i of sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a])){if(pick.length>=num('count',10)||sc[i]<3)break;if(pick.every(j=>Math.abs(j-i)>L))pick.push(i)}
+const pick=[];for(const i of sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a])){if(pick.length>=num('count',10)||sc[i]<1.5)break;if(pick.every(j=>Math.abs(j-i)>L))pick.push(i)}
 moments=pick.sort((a,b)=>a-b).map(i=>{const a=Math.max(s,Math.min(s+i-L*.6,e-L));return{a,b:Math.min(e,a+L),sc:sc[i],on:true}});
 $('found').innerHTML=moments.length?'':'<div class="small">No standout moments found. Try a longer range.</div>';
 moments.forEach(m=>{const l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.checked=true;c.onchange=()=>m.on=c.checked;l.append(c,` ${fmt(m.a)} to ${fmt(m.b)} · strength ${m.sc.toFixed(0)}`);$('found').append(l)});
 say(`Found ${moments.length} moments. Untick any you do not want, then press Render.`)}
 catch(x){say('Scan failed: '+x.message)}
-finally{v.muted=false;v.playbackRate=1;v.pause();ac.close();busy=false;$('find').disabled=$('render').disabled=false;$('cancel').classList.add('hidden')}}
+finally{if(GR)GR.mon.gain.value=1;v.playbackRate=1;v.pause();busy=false;$('find').disabled=$('render').disabled=false;$('cancel').classList.add('hidden')}}
 $('find').addEventListener('click',analyse);
 
-async function grabAudio(a,b){await seek(a);const ac=new AudioContext({sampleRate:16000}),src=ac.createMediaStreamSource(new MediaStream(v.captureStream().getAudioTracks())),sp=ac.createScriptProcessor(4096,1,1),buf=[];
-sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(sp);sp.connect(ac.destination);v.muted=true;await v.play();
-await new Promise(r=>{const t=setInterval(()=>{if(cancel||v.currentTime>=b||v.ended){clearInterval(t);r()}},100)});v.pause();v.muted=false;sp.disconnect();src.disconnect();await ac.close();
-const o=new Float32Array(buf.reduce((x,c)=>x+c.length,0));let p=0;for(const c of buf){o.set(c,p);p+=c.length}return o}
+async function grabAudio(a,b){const G=await graph();await seek(a);const sp=G.ac.createScriptProcessor(4096,1,1),buf=[];sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));G.src.connect(sp);sp.connect(G.zero);G.mon.gain.value=0;await v.play();
+await new Promise(r=>{const t=setInterval(()=>{if(cancel||v.currentTime>=b||v.ended){clearInterval(t);r()}},100)});v.pause();G.mon.gain.value=1;G.src.disconnect(sp);sp.disconnect();
+const x=new Float32Array(buf.reduce((n,c)=>n+c.length,0));let p=0;for(const c of buf){x.set(c,p);p+=c.length}
+const r=G.ac.sampleRate/16000,o=new Float32Array(Math.floor(x.length/r));for(let i=0;i<o.length;i++){const a0=Math.floor(i*r),a1=Math.max(a0+1,Math.floor((i+1)*r));let t=0;for(let j=a0;j<a1;j++)t+=x[j];o[i]=t/(a1-a0)}return o}
 async function captions(a,b){if(!asr){say('Loading speech model (first time only, about 40 MB)…');const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')}
 const pcm=await grabAudio(a,b);if(cancel)return[];const out=await asr(pcm,{return_timestamps:'word'}),w=(out.chunks||[]).map(c=>({t:c.text.trim(),s:c.timestamp[0],e:c.timestamp[1]??c.timestamp[0]+.4})).filter(x=>x.t),g=[];
 for(let i=0;i<w.length;i+=3){const x=w.slice(i,i+3);g.push({t:x.map(y=>y.t).join(' '),s:x[0].s,e:x[x.length-1].e})}return g}
 
-async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(30);try{(v.captureStream?v.captureStream():v.mozCaptureStream()).getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(30);const G=await graph();G.mon.gain.value=1;G.dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
 const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}));rec.onerror=()=>rej(new Error('Recording failed.'))});
 rec.start(1000);await v.play();const tick=()=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}draw();requestAnimationFrame(tick)};tick();return done}
