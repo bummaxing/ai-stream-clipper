@@ -9,7 +9,7 @@
 <body><main>
 <div class="brand"><div class="logo">✂</div><div><h1>AI Stream Clipper</h1><div class="sub">Turn gaming streams into vertical shorts</div></div></div>
 
-<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
+<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline preload="auto" class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
 
 <div class="panel"><div class="step">STEP 2</div><h2>Auto-split into shorts</h2>
 <div class="grid"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min="1" step="0.1" value="30"></div></div>
@@ -18,13 +18,13 @@
 <div class="small">The range is cut into equal pieces, each no longer than the length above (and never under 10 s unless the range itself is shorter). Leave start and end alone to split the whole video.</div></div>
 
 <div class="panel hidden" id="tvPanel"><div class="step">HIGHLIGHTS</div><h2>Find funny or shocking moments, or pick your own clips</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><button class="btn secondary" id="find">Find moments</button><div class="status" id="tvStatus"></div><button class="btn secondary" id="addClip">Add a clip starting at the video playhead</button><label class="chk"><input type="checkbox" id="useList"> Use this list instead of splitting evenly (gameplay mode; TV mode always uses it)</label><div id="found"></div><div class="small">Moments are found by listening for laughter, applause, gasps and sudden loud sounds, not by understanding the jokes, so review the list and untick misses. Shorts are 9:16, which works for TikTok, YouTube Shorts and Instagram Reels. Only clip shows you have the rights to post.</div></div>
-<div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout and preview</h2><div id="gameCtl"><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox"><div class="small warning"><b>Set where your facecam is.</b> Pick a frame where your face is visible, then drag a box around it on the picture.</div><label for="sf">Pick a frame</label><input id="sf" type="range" min="0" max="1000" value="0"><canvas id="sv" width="640" height="360"></canvas><div class="grid"><select id="fq"><option value="">Quick position…</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select><button class="btn secondary" id="autoFace" style="margin-top:0">Auto-find my face</button></div><div class="status" id="fqStatus">Choose a video first, then drag a box over your facecam.</div><div class="small">Drag on the picture to draw a box. Drag the box to move it, or its bottom-right corner to resize. Pick a different frame if the facecam is hidden.</div>
-<label for="layout">Facecam position</label><select id="layout"><option value="top">Top, gameplay below</option><option value="bottom">Bottom, gameplay above</option><option value="corner">Corner overlay on full gameplay</option></select>
+<div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout and preview</h2><div id="gameCtl"><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox"><div class="small warning"><b>Set where your facecam is.</b> Pick a frame where your face is visible, then drag a box around it on the picture.</div><label for="sf">Pick a frame</label><input id="sf" type="range" min="0" max="1000" value="0"><canvas id="sv" width="640" height="360"></canvas><div><select id="fq" class="hidden"><option value="">Quick position…</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select><button class="btn secondary" id="autoFace" style="margin-top:0">Auto-find my face</button></div><div class="status" id="fqStatus">Choose a video first, then drag a box over your facecam.</div><div class="small">Drag on the picture to draw a box around your facecam. Drag the box to move it, or its bottom-right corner to resize. Pick a different frame if the facecam is hidden.</div>
+<div class="hidden"><label for="layout">Facecam position</label><select id="layout"><option value="top">Top, gameplay below</option><option value="bottom">Bottom, gameplay above</option><option value="corner">Corner overlay on full gameplay</option></select>
 <div id="cornerBox" class="hidden"><label for="corner">Corner</label><select id="corner"><option value="tl">Top left</option><option value="tr" selected>Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
 <label for="fs"><span id="fsLabel">Facecam height (% of short)</span>: <b id="fsVal">28</b>%</label><input id="fs" type="range" min="15" max="60" value="28">
 <label>Fine-tune (%)</label>
 <div class="grid"><div><label for="fx">Left</label><input id="fx" type="number" min="0" max="99" value="0"></div><div><label for="fy">Top</label><input id="fy" type="number" min="0" max="99" value="0"></div><div><label for="fw">Width</label><input id="fw" type="number" min="1" max="100" value="30"></div><div><label for="fh">Height</label><input id="fh" type="number" min="1" max="100" value="35"></div></div>
-</div><label for="gx">Gameplay framing: left to right</label><input id="gx" type="range" min="0" max="100" value="50">
+</div></div><label for="gx">Gameplay framing: left to right</label><input id="gx" type="range" min="0" max="100" value="50">
 <label for="gy">Gameplay framing: up to down</label><input id="gy" type="range" min="0" max="100" value="50">
 <label for="gz">Gameplay zoom: <b id="gzVal">1.0</b>x</label><input id="gz" type="range" min="1" max="3" step="0.1" value="1">
 </div><canvas id="pv" width="720" height="1280"></canvas>
@@ -86,4 +86,83 @@ const sv=$('sv'),sctx=sv.getContext('2d');let sd=null;
 function drawSrc(){const h=Math.round(640*v.videoHeight/v.videoWidth);if(sv.height!==h)sv.height=h;sctx.drawImage(v,0,0,640,h);const fx=num('fx',0)/100*640,fy=num('fy',0)/100*h,fw=num('fw',30)/100*640,fh=num('fh',35)/100*h;sctx.fillStyle='rgba(0,0,0,.55)';sctx.fillRect(0,0,640,fy);sctx.fillRect(0,fy+fh,640,h-fy-fh);sctx.fillRect(0,fy,fx,fh);sctx.fillRect(fx+fw,fy,640-fx-fw,fh);sctx.strokeStyle='#ffd24d';sctx.lineWidth=3;sctx.strokeRect(fx,fy,fw,fh);sctx.fillStyle='#ffd24d';sctx.fillRect(fx+fw-18,fy+fh-18,18,18)}
 function setFace(a,b,c,d){const r=n=>Math.round(n*10)/10;$('fx').value=r(a);$('fy').value=r(b);$('fw').value=r(c);$('fh').value=r(d);if($('layout').value==='corner'){const ar=(c*v.videoWidth)/Math.max(1,d*v.videoHeight);B.f[3]=B.f[2]/ar}draw()}
 const spt=e=>{const r=sv.getBoundingClientRect();return[Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))]};
-sv.addEventListener('pointerdown',e=>{if(busy||!v.videoWidth)return;const[x,y]=spt(e),fx=num('fx',0),fy=num('fy',0),fw=num('fw',30),fh=num('fh',35),inside=x>=fx&&x<=fx+fw&&y>=fy&&y<=fy+fh,corner=inside&&x>fx+fw-8&&y>fy+fh-8;sd={m:corner?'r':inside?'m':'n',x,y,fx,fy,fw,fh};sv.setPointerCapture(e.poi
+sv.addEventListener('pointerdown',e=>{if(busy||!v.videoWidth)return;const[x,y]=spt(e),fx=num('fx',0),fy=num('fy',0),fw=num('fw',30),fh=num('fh',35),inside=x>=fx&&x<=fx+fw&&y>=fy&&y<=fy+fh,corner=inside&&x>fx+fw-8&&y>fy+fh-8;sd={m:corner?'r':inside?'m':'n',x,y,fx,fy,fw,fh};sv.setPointerCapture(e.pointerId);e.preventDefault()});
+sv.addEventListener('pointermove',e=>{if(!sd)return;const[x,y]=spt(e),d=sd;let nx=d.fx,ny=d.fy,nw=d.fw,nh=d.fh;
+if(d.m==='m'){nx=Math.max(0,Math.min(100-d.fw,d.fx+x-d.x));ny=Math.max(0,Math.min(100-d.fh,d.fy+y-d.y))}
+else if(d.m==='r'){nw=Math.max(5,Math.min(100-d.fx,d.fw+x-d.x));nh=Math.max(5,Math.min(100-d.fy,d.fh+y-d.y))}
+else{nx=Math.min(d.x,x);ny=Math.min(d.y,y);nw=Math.max(5,Math.abs(x-d.x));nh=Math.max(5,Math.abs(y-d.y))}
+setFace(nx,ny,nw,nh)});
+sv.addEventListener('pointerup',()=>sd=null);
+$('sf').addEventListener('input',()=>{if(v.duration)v.currentTime=$('sf').value/1000*v.duration});
+$('autoFace').addEventListener('click',async()=>{const m=$('fqStatus');if(!v.videoWidth){m.textContent='Choose a video first.';return}if(!('FaceDetector' in window)){m.textContent='Auto-find is not supported in this browser. Drag a box over your facecam instead.';return}
+try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const f=await new FaceDetector({fastMode:true}).detect(c);if(!f.length){m.textContent='No face found in this frame. Pick a frame where your face is clear, or drag a box yourself.';return}
+const b=f.sort((p,q)=>q.boundingBox.width-p.boundingBox.width)[0].boundingBox,ta=$('layout').value==='corner'?16/9:W/(H*num('fs',28)/100),w=Math.min(v.videoWidth,b.width*3.6),h=Math.min(v.videoHeight,w/ta),x=Math.max(0,Math.min(v.videoWidth-w,b.x+b.width/2-w/2)),y=Math.max(0,Math.min(v.videoHeight-h,b.y+b.height/2-h/2));
+setFace(x/v.videoWidth*100,y/v.videoHeight*100,w/v.videoWidth*100,h/v.videoHeight*100);m.textContent='Facecam box set around your face. Drag to adjust.'}catch(e){m.textContent='Auto-find did not work here. Drag a box over your facecam instead.'}});
+$('fq').addEventListener('change',()=>{const q={tl:[0,0],tr:[75,0],bl:[0,70],br:[75,70]}[$('fq').value];if(q)setFace(q[0],q[1],25,30)});
+$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
+v.onloadedmetadata=()=>{$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw()};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
+document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();if(e.target.id==='capPos')CP.y=H*num('capPos',72)/100;refresh();draw()});
+$('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
+v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});v.addEventListener('canplay',()=>{if(!busy)draw()});v.addEventListener('timeupdate',()=>{if(!busy)draw()});
+const seek=t=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,8000)});
+
+function showMoments(){const f=$('found');f.innerHTML=moments.length?'':'<div class="small">No highlights yet.</div>';moments.forEach((m,i)=>{const row=document.createElement('div'),left=document.createElement('label'),c=document.createElement('input'),bw=document.createElement('span'),pb=document.createElement('button'),x=document.createElement('button');row.className='item';left.className='chk';left.style.margin=0;c.type='checkbox';c.checked=m.on;c.onchange=()=>m.on=c.checked;left.append(c,` ${fmt(m.a)} to ${fmt(m.b)}${m.sc?' · strength '+m.sc.toFixed(0):' · yours'}`);
+pb.textContent='Preview';x.textContent='✕';pb.className=x.className='mini';pb.onclick=()=>{v.currentTime=m.a;v.play();setTimeout(()=>v.pause(),Math.min(8000,(m.b-m.a)*1000))};x.onclick=()=>{moments.splice(i,1);showMoments()};bw.append(pb,x);row.append(left,bw);f.append(row)})}
+$('addClip').addEventListener('click',()=>{if(!v.duration){say('Choose a stream video in Step 1 first.');return}const a=v.currentTime;moments.push({a,b:Math.min(v.duration,a+rng().L),sc:0,on:true});moments.sort((p,q)=>p.a-q.a);showMoments()});
+const LK=['layout','fs','corner','fx','fy','fw','fh','gx','gy','gz'];
+$('saveL').addEventListener('click',()=>{try{localStorage.setItem('clipperLayout',JSON.stringify({B,cp:CP,face:$('useFace').checked,v:LK.map(k=>$(k).value)}));say('Layout saved on this device.')}catch(e){say('Could not save the layout.')}});
+$('loadL').addEventListener('click',()=>{try{const d=JSON.parse(localStorage.getItem('clipperLayout'));if(!d){say('No saved layout yet.');return}LK.forEach((k,i)=>$(k).value=d.v[i]);$('useFace').checked=d.face;B=d.B;if(d.cp){CP=d.cp;$('capPos').value=Math.round(CP.y/H*100)}refresh();draw();say('Layout loaded.')}catch(e){say('Could not load the layout.')}});
+async function graph(){if(!GR){const ac=new AudioContext(),src=ac.createMediaElementSource(v),an=ac.createAnalyser(),mon=ac.createGain(),zero=ac.createGain(),dst=ac.createMediaStreamDestination();an.fftSize=2048;zero.gain.value=0;src.connect(an);an.connect(zero);zero.connect(ac.destination);src.connect(mon);mon.connect(ac.destination);src.connect(dst);GR={ac,src,an,mon,zero,dst}}if(GR.ac.state==='suspended')await GR.ac.resume();return GR}
+async function analyse(){if(busy)return;if(!v.duration){say('Choose a stream video in Step 1 first.');return}const{s,e,L}=rng();if(!(e-s>=10)){say('Choose a range of at least 10 seconds.');return}
+busy=cancel=false;busy=true;$('find').disabled=$('render').disabled=true;$('cancel').classList.remove('hidden');$('found').innerHTML='';moments=[];
+const td=new Float32Array(2048),fd=new Uint8Array(1024),feat=[];
+try{const an=(await graph()).an;GR.mon.gain.value=0;v.playbackRate=4;await seek(s);await v.play();
+await new Promise(r=>{const t=setInterval(()=>{an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);let q=0;for(const x of td)q+=x*x;const db=20*Math.log10(Math.sqrt(q/2048)+1e-6);let hi=0,all=1;for(let i=0;i<1024;i++){all+=fd[i];if(i>=85)hi+=fd[i]}
+const i=Math.floor(v.currentTime-s),f=db+10*hi/all;if(i>=0)feat[i]=Math.max(feat[i]??-120,f);say(`Scanning for funny and shocking moments… ${Math.round((v.currentTime-s)/(e-s)*100)}%`);if(cancel||v.currentTime>=e||v.ended){clearInterval(t);r()}},50)});
+v.pause();const n=Math.ceil(e-s),F=Array.from({length:n},(_,i)=>feat[i]??-120);
+if(Math.max(...F)<-90)throw new Error('could not read the audio of this video.');
+const sc=F.map((f,i)=>{let b=0,c=0;for(let j=Math.max(0,i-30);j<i-3;j++){b+=F[j];c++}return c?f-b/c:0});
+const pick=[];for(const i of sc.map((x,i)=>i).sort((a,b)=>sc[b]-sc[a])){if(pick.length>=num('count',10)||sc[i]<1.5)break;if(pick.every(j=>Math.abs(j-i)>L))pick.push(i)}
+moments=pick.sort((a,b)=>a-b).map(i=>{const a=Math.max(s,Math.min(s+i-L*.6,e-L));return{a,b:Math.min(e,a+L),sc:sc[i],on:true}});
+showMoments();
+say(`Found ${moments.length} moments. Untick any you do not want, then press Render.`)}
+catch(x){say('Scan failed: '+x.message)}
+finally{if(GR)GR.mon.gain.value=1;v.playbackRate=1;v.pause();busy=false;$('find').disabled=$('render').disabled=false;$('cancel').classList.add('hidden')}}
+$('find').addEventListener('click',analyse);
+
+async function grabAudio(a,b){const G=await graph();await seek(a);const sp=G.ac.createScriptProcessor(4096,1,1),buf=[];let t0=null;sp.onaudioprocess=e=>{if(v.paused||v.currentTime<=a+.02)return;if(t0===null)t0=v.currentTime-4096/G.ac.sampleRate;buf.push(new Float32Array(e.inputBuffer.getChannelData(0)))};G.src.connect(sp);sp.connect(G.zero);G.mon.gain.value=0;await v.play();
+await new Promise(r=>{const t=setInterval(()=>{if(cancel||v.currentTime>=b||v.ended){clearInterval(t);r()}},100)});v.pause();G.mon.gain.value=1;G.src.disconnect(sp);sp.disconnect();
+let x=new Float32Array(buf.reduce((n,c)=>n+c.length,0));let p=0;for(const c of buf){x.set(c,p);p+=c.length}
+const sr=G.ac.sampleRate,ld=Math.round(((t0??a)-a)*sr);if(ld>0){const y=new Float32Array(x.length+ld);y.set(x,ld);x=y}else if(ld<0)x=x.subarray(Math.min(x.length,-ld));
+const r=G.ac.sampleRate/16000,o=new Float32Array(Math.floor(x.length/r));for(let i=0;i<o.length;i++){const a0=Math.floor(i*r),a1=Math.max(a0+1,Math.floor((i+1)*r));let t=0;for(let j=a0;j<a1;j++)t+=x[j];o[i]=t/(a1-a0)}return o}
+async function captions(a,b){if(!asr){say('Loading speech model (first time only, about 40 MB)…');const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')}
+const pcm=await grabAudio(a,b);if(cancel)return[];const out=await asr(pcm,{return_timestamps:'word'}),w=(out.chunks||[]).map(c=>({t:c.text.trim(),s:c.timestamp[0],e:c.timestamp[1]??c.timestamp[0]+.4})).filter(x=>x.t),g=[];
+w.forEach((x,i)=>{x.e=Math.max(x.e,x.s+.15);if(w[i+1])x.e=Math.min(x.e,Math.max(w[i+1].s,x.s+.15))});
+let cur=[];w.forEach((x,i)=>{cur.push(x);const nx=w[i+1];if(cur.length>=num('capWords',1)||!nx||nx.s-x.e>.4||/[.?!,]$/.test(x.t)){g.push({w:cur,s:cur[0].s,e:x.e});cur=[]}});return g}
+
+async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(30);const G=await graph();G.mon.gain.value=1;G.dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}));rec.onerror=()=>rej(new Error('Recording failed.'))});
+rec.start(1000);await v.play();const tick=()=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}draw();requestAnimationFrame(tick)};tick();return done}
+function addItem(name,blob,sec,txt=''){const u=URL.createObjectURL(blob),row=document.createElement('div');row.className='item';const a=document.createElement('a');a.href=u;a.download=name;a.textContent=name;const m=document.createElement('span');m.textContent=`${sec.toFixed(0)} s · ${(blob.size/1048576).toFixed(1)} MB`;const cb=document.createElement('button');cb.className='mini';cb.textContent='Copy post text';cb.onclick=()=>navigator.clipboard?.writeText((txt?txt.slice(0,110).replace(/\s+\S*$/,'')+'… ':'')+$('tags').value);row.append(a,m,cb);$('list').append(row);
+if($('auto').checked){a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.removeAttribute('href');m.textContent+=' · downloaded'},60000)}}
+
+$('cancel').addEventListener('click',()=>{cancel=true;say('Stopping…')});
+$('render').addEventListener('click',async()=>{if(busy)return;let segs;
+if(tv()||$('useList').checked){segs=moments.filter(m=>m.on);if(!segs.length){say('Find or add highlights first, and leave at least one ticked.');return}}
+else{const p=plan();if(!p){say('Choose an end time after the start time.');return}segs=Array.from({length:p.n},(_,i)=>({a:p.s+i*p.seg,b:p.s+(i+1)*p.seg}))}
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){say('This browser does not support in-browser video export. Try Chrome.');return}
+const mime=($('fmt').value==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:[]).concat(['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).find(m=>MediaRecorder.isTypeSupported(m));if(!mime){say('Video recording is not supported in this browser.');return}const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+busy=true;cancel=false;$('render').disabled=true;$('cancel').classList.remove('hidden');$('list').innerHTML='';
+let lock;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+const base=($('file').files[0].name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_');let done=0;
+try{for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],name=`${base}_short_${String(i+1).padStart(3,'0')}.${ext}`;capG=[];capBase=a;clipEnd=b;
+if($('autocap').checked){say(`Short ${i+1} of ${segs.length}: listening and writing captions…`);capG=await captions(a,b);if(cancel)break}
+say(`Rendering short ${i+1} of ${segs.length}…\nKeep this tab open.`);const txt=capG.map(g=>g.w.map(x=>x.t).join(' ')).join(' '),blob=await recordClip(a,b,mime);capG=[];if(cancel)break;addItem(name,blob,b-a,txt);done++}
+say(cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)}
+catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
+finally{capG=[];busy=false;v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+refresh();
+</script></body></html>
