@@ -54,17 +54,18 @@ $('cornerBox').classList.toggle('hidden',$('layout').value!=='corner');$('fsLabe
 $('tvPanel').classList.remove('hidden');$('gameCtl').classList.toggle('hidden',t);$('faceBox').classList.toggle('hidden',!f);
 $('plan').textContent=t?'TV mode: Find moments will scan the range above, using the short length from the slider.':p?`${p.n} shorts of about ${p.seg.toFixed(1)} s each. Estimated render time: ${Math.ceil(p.t/60)} min.`:'Load a video to see the plan.'}
 
-function cover(sx,sy,sw,sh,r,fx,fy,z){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=sw,ch=sh;if(sw/sh>t)cw=sh*t;else ch=sw/t;cw/=z;ch/=z;ctx.drawImage(v,sx+(sw-cw)*fx,sy+(sh-ch)*fy,cw,ch,dx,dy,dw,dh)}
+const bg=document.createElement('canvas');bg.width=105;bg.height=175;const bgc=bg.getContext('2d');bgc.imageSmoothingQuality='high';
+function cover(sx,sy,sw,sh,r,fx,fy,z,c=ctx){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=sw,ch=sh;if(sw/sh>t)cw=sh*t;else ch=sw/t;cw/=z;ch/=z;c.drawImage(v,sx+(sw-cw)*fx,sy+(sh-ch)*fy,cw,ch,dx,dy,dw,dh)}
 function words(text,y,size,xc=W/2){ctx.font=`900 ${size}px system-ui`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>650&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,2).forEach((t,i,a)=>{const yy=y-(a.length-1-i)*size*1.2;ctx.strokeText(t,xc,yy);ctx.fillText(t,xc,yy)})}
-function glowDraw(g,t){const tx=g.w.map(x=>x.t.toUpperCase()).join(' '),f=z=>`italic 900 ${z}px Impact,"Arial Black",system-ui`;let size=112;ctx.font=f(size);while(ctx.measureText(tx).width>620&&size>44){size-=6;ctx.font=f(size)}
-const w=ctx.measureText(tx).width,gc=$('capGlow').value,cx=CP.x,cy=CP.y,R=Math.max(w*.6,size*1.2);
+function glowDraw(g,t){const f=z=>`italic 900 ${z}px Impact,"Arial Black",system-ui`;if(g.tx===undefined){g.tx=g.w.map(x=>x.t.toUpperCase()).join(' ');let s=112;ctx.font=f(s);while(ctx.measureText(g.tx).width>620&&s>44){s-=6;ctx.font=f(s)}g.sz=s;g.wd=ctx.measureText(g.tx).width}
+const tx=g.tx,size=g.sz,w=g.wd,gc=$('capGlow').value,cx=CP.x,cy=CP.y,R=Math.max(w*.6,size*1.2);
 ctx.save();ctx.translate(cx,cy-size*.3);ctx.scale(1.5,.7);const gr=ctx.createRadialGradient(0,0,4,0,0,R);gr.addColorStop(0,gc);gr.addColorStop(.5,gc+'aa');gr.addColorStop(1,gc+'00');ctx.fillStyle=gr;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore();
 ctx.font=f(size);ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#2b0a66';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=12;ctx.shadowOffsetY=6;ctx.strokeText(tx,cx,cy);ctx.shadowColor='transparent';ctx.shadowOffsetY=0;ctx.fillStyle='#fff';ctx.fillText(tx,cx,cy)}
 function groupDraw(g,t){if($('capStyle').value==='glow')return glowDraw(g,t);let size=64;ctx.font=`900 ${size}px system-ui`;const tx=g.w.map(x=>x.t.toUpperCase()),tot=()=>ctx.measureText(tx.join(' ')).width;while(tot()>650&&size>34){size-=4;ctx.font=`900 ${size}px system-ui`}
 ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';const sp=ctx.measureText(' ').width,act=g.w.findLastIndex(w=>w.s-.03<=t),y=CP.y;let x=CP.x-tot()/2;
 tx.forEach((q,i)=>{ctx.strokeText(q,x,y);ctx.fillStyle=i===act?$('capColor').value:'#fff';ctx.fillText(q,x,y);x+=ctx.measureText(q).width+sp})}
 function draw(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
-if(tv()){ctx.filter='blur(30px)';cover(0,0,vw,vh,[-60,-60,W+120,H+120],.5,.5,1);ctx.filter='none';const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
+if(tv()){bgc.clearRect(0,0,105,175);bgc.filter='blur(4px)';cover(0,0,vw,vh,[0,0,105,175],.5,.5,1,bgc);bgc.filter='none';ctx.imageSmoothingQuality='high';ctx.drawImage(bg,-60,-60,W+120,H+120);ctx.imageSmoothingQuality='low';const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
 else{cover(0,0,vw,vh,face?B.g:[0,0,W,H],num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
 if(face){const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)/100*vh),cw=Math.max(1,Math.min(vw-cx,num('fw',30)/100*vw)),ch=Math.max(1,Math.min(vh-cy,num('fh',35)/100*vh));cover(cx,cy,cw,ch,B.f,.5,.5,1);if(B.f[2]<W-1){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(...B.f)}}}
 const t=v.currentTime-capBase-num('capOff',0),gi=capG.findLastIndex(x=>x.s-.05<=t),g=capG[gi];
@@ -100,7 +101,7 @@ const b=f.sort((p,q)=>q.boundingBox.width-p.boundingBox.width)[0].boundingBox,ta
 setFace(x/v.videoWidth*100,y/v.videoHeight*100,w/v.videoWidth*100,h/v.videoHeight*100);m.textContent='Facecam box set around your face. Drag to adjust.'}catch(e){m.textContent='Auto-find did not work here. Drag a box over your facecam instead.'}});
 $('fq').addEventListener('change',()=>{const q={tl:[0,0],tr:[75,0],bl:[0,70],br:[75,70]}[$('fq').value];if(q)setFace(q[0],q[1],25,30)});
 $('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
-v.onloadedmetadata=()=>{$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw()};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
+v.onloadedmetadata=()=>{warmAsr();$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw()};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
 document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();if(e.target.id==='capPos')CP.y=H*num('capPos',72)/100;refresh();draw()});
 $('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
 v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});v.addEventListener('canplay',()=>{if(!busy)draw()});v.addEventListener('timeupdate',()=>{if(!busy)draw()});
@@ -135,18 +136,25 @@ await new Promise(r=>{const t=setInterval(()=>{if(cancel||v.currentTime>=b||v.en
 let x=new Float32Array(buf.reduce((n,c)=>n+c.length,0));let p=0;for(const c of buf){x.set(c,p);p+=c.length}
 const sr=G.ac.sampleRate,ld=Math.round(((t0??a)-a)*sr);if(ld>0){const y=new Float32Array(x.length+ld);y.set(x,ld);x=y}else if(ld<0)x=x.subarray(Math.min(x.length,-ld));
 const r=G.ac.sampleRate/16000,o=new Float32Array(Math.floor(x.length/r));for(let i=0;i<o.length;i++){const a0=Math.floor(i*r),a1=Math.max(a0+1,Math.floor((i+1)*r));let t=0;for(let j=a0;j<a1;j++)t+=x[j];o[i]=t/(a1-a0)}return o}
-async function captions(a,b){if(!asr){say('Loading speech model (first time only, about 40 MB)…');const{pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')}
-const pcm=await grabAudio(a,b);if(cancel)return[];const out=await asr(pcm,{return_timestamps:'word'}),w=(out.chunks||[]).map(c=>({t:c.text.trim(),s:c.timestamp[0],e:c.timestamp[1]??c.timestamp[0]+.4})).filter(x=>x.t),g=[];
+let asrP=null,pcmP=null,pcmKey='';
+const loadAsr=()=>asrP||(asrP=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2').then(({pipeline})=>pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')).catch(e=>{asrP=null;throw e}));
+const warmAsr=()=>{if($('autocap').checked&&!asr)loadAsr().then(m=>asr=m,()=>{})};
+function decodePcm(){const f=$('file').files[0];if(!f)return Promise.resolve(null);const key=f.name+'|'+f.size+'|'+f.lastModified;if(pcmKey===key&&pcmP)return pcmP;pcmKey=key;
+return pcmP=(async()=>{try{if(f.size>250*1048576||!(v.duration<=1800))return null;const buf=await new OfflineAudioContext(1,16000,16000).decodeAudioData(await f.arrayBuffer()),n=buf.length,c=buf.numberOfChannels,m=new Float32Array(n);for(let k=0;k<c;k++){const d=buf.getChannelData(k);for(let i=0;i<n;i++)m[i]+=d[i]}if(c>1)for(let i=0;i<n;i++)m[i]/=c;return m}catch(e){return null}})()}
+async function pcmSlice(a,b){const m=await decodePcm();if(!m)return null;const i=Math.max(0,Math.floor(a*16000)),j=Math.min(m.length,Math.ceil(b*16000));return j-i>1600?m.slice(i,j):null}
+async function captions(a,b){if(!asr){say('Loading speech model (first time only, about 40 MB)…');asr=await loadAsr()}
+const pcm=(await pcmSlice(a,b))||await grabAudio(a,b);if(cancel)return[];const out=await asr(pcm,{return_timestamps:'word'}),w=(out.chunks||[]).map(c=>({t:c.text.trim(),s:c.timestamp[0],e:c.timestamp[1]??c.timestamp[0]+.4})).filter(x=>x.t),g=[];
 w.forEach((x,i)=>{x.e=Math.max(x.e,x.s+.15);if(w[i+1])x.e=Math.min(x.e,Math.max(w[i+1].s,x.s+.15))});
 let cur=[];w.forEach((x,i)=>{cur.push(x);const nx=w[i+1];if(cur.length>=num('capWords',1)||!nx||nx.s-x.e>.4||/[.?!,]$/.test(x.t)){g.push({w:cur,s:cur[0].s,e:x.e});cur=[]}});return g}
 
 async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(30);const G=await graph();G.mon.gain.value=1;G.dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
 const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}));rec.onerror=()=>rej(new Error('Recording failed.'))});
-rec.start(1000);await v.play();const tick=()=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}draw();requestAnimationFrame(tick)};tick();return done}
+rec.start(1000);await v.play();let last=-1e9;const tick=now=>{if(cancel||v.currentTime>=b-.03||v.ended){v.pause();rec.stop();return}if(now-last>=30){last=now;draw()}requestAnimationFrame(tick)};tick(performance.now());return done}
 function addItem(name,blob,sec,txt=''){const u=URL.createObjectURL(blob),row=document.createElement('div');row.className='item';const a=document.createElement('a');a.href=u;a.download=name;a.textContent=name;const m=document.createElement('span');m.textContent=`${sec.toFixed(0)} s · ${(blob.size/1048576).toFixed(1)} MB`;const cb=document.createElement('button');cb.className='mini';cb.textContent='Copy post text';cb.onclick=()=>navigator.clipboard?.writeText((txt?txt.slice(0,110).replace(/\s+\S*$/,'')+'… ':'')+$('tags').value);row.append(a,m,cb);$('list').append(row);
 if($('auto').checked){a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.removeAttribute('href');m.textContent+=' · downloaded'},60000)}}
 
+$('autocap').addEventListener('change',warmAsr);
 $('cancel').addEventListener('click',()=>{cancel=true;say('Stopping…')});
 $('render').addEventListener('click',async()=>{if(busy)return;let segs;
 if(tv()||$('useList').checked){segs=moments.filter(m=>m.on);if(!segs.length){say('Find or add highlights first, and leave at least one ticked.');return}}
@@ -156,12 +164,13 @@ const mime=($('fmt').value==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','vi
 busy=true;cancel=false;$('render').disabled=true;$('cancel').classList.remove('hidden');$('list').innerHTML='';
 let lock;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
 const base=($('file').files[0].name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_');let done=0;
-try{for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],name=`${base}_short_${String(i+1).padStart(3,'0')}.${ext}`;capG=[];capBase=a;clipEnd=b;
+try{if($('autocap').checked){say('Preparing audio for captions…');await decodePcm()}
+for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],name=`${base}_short_${String(i+1).padStart(3,'0')}.${ext}`;capG=[];capBase=a;clipEnd=b;
 if($('autocap').checked){say(`Short ${i+1} of ${segs.length}: listening and writing captions…`);capG=await captions(a,b);if(cancel)break}
 say(`Rendering short ${i+1} of ${segs.length}…\nKeep this tab open.`);const txt=capG.map(g=>g.w.map(x=>x.t).join(' ')).join(' '),blob=await recordClip(a,b,mime);capG=[];if(cancel)break;addItem(name,blob,b-a,txt);done++}
 say(cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)}
 catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
-finally{capG=[];busy=false;v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
+finally{capG=[];pcmP=null;pcmKey='';busy=false;v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 refresh();
