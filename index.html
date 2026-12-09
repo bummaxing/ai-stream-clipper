@@ -38,7 +38,7 @@ video{border:1px solid var(--line)}
 <div class="small warning hidden" id="compat"></div>
 
 <div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*,.mkv"><video id="source" controls playsinline preload="auto" class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><div class="small">Works best in Chrome. Under about 250 MB and 30 min runs smoothest; bigger files get slower captions and may run out of memory on a phone.</div><div class="small warning hidden" id="sizeWarn"></div>
-<details id="trimBox" class="hidden" open><summary>Cut a smaller piece from this video (optional)</summary><div class="small" id="cutNote"></div><label for="cs">Start: <b id="csVal">0:00</b></label><input id="cs" type="range" min="0" max="100" step="0.1" value="0"><label for="ce">End: <b id="ceVal">0:00</b></label><input id="ce" type="range" min="0" max="100" step="0.1" value="100"><label for="cmax">Max size (MB): changing it moves End to fit</label><input id="cmax" type="number" min="10" step="10" value="200"><div class="small" id="cutInfo" style="white-space:pre-wrap;margin-top:10px"></div><button class="btn" id="doCut" type="button">Cut and use this piece</button><div id="cutDone"></div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
+<details id="trimBox" class="hidden" open><summary>Cut a smaller piece from this video (optional)</summary><div class="small" id="cutNote"></div><label for="cs">Start: <b id="csVal">0:00</b></label><input id="cs" type="range" min="0" max="100" step="0.1" value="0"><label for="ce">End: <b id="ceVal">0:00</b></label><input id="ce" type="range" min="0" max="100" step="0.1" value="100"><label for="cmax">Max size (MB): changing it moves End to fit</label><input id="cmax" type="number" min="10" step="10" value="200"><div class="small" id="cutInfo" style="white-space:pre-wrap;margin-top:10px"></div><button class="btn" id="doCut" type="button">Cut and use this piece</button><div id="cutDone"></div><button class="btn secondary" id="fixAudio" type="button">Fix audio (convert sound to AAC)</button><div class="small" id="fixNote" style="white-space:pre-wrap">Use this if the scan says it could not hear the video, or shorts come out silent. Needs internet the first time.</div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
 
 <div class="panel"><div class="step">STEP 2</div><h2>Auto-split into shorts</h2>
 <div class="grid"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min="1" step="0.1" value="30"></div></div>
@@ -592,7 +592,7 @@ moments=pick.sort((a,b)=>a-b).map(i=>{const a=Math.max(s,Math.min(s+i-L*.6,e-L))
 if(boost&&moments.length){v.playbackRate=1;try{for(let k=0;k<moments.length&&!cancel;k++){say(`Picking out the best ones… ${k+1} of ${moments.length}`);const m=moments[k];m.w=await transcribe(m.a,m.b);m.sw=wscore(m.w);m.sc+=m.sw*6}}catch(x){say('Speech model unavailable, using loudness only.')}
 moments.sort((p,q)=>q.sc-p.sc);moments=moments.slice(0,cnt).sort((p,q)=>p.a-q.a)}
 showMoments();
-say(`Found ${moments.length} moments. Untick any you do not want, then press Render.`+(deaf?`\nYour browser could not play this video's sound, so moments were picked by on-screen action instead.`:''))}
+say(`Found ${moments.length} moments. Untick any you do not want, then press Render.`+(deaf?`\nYour browser could not play this video's sound, so moments were picked by on-screen action instead. Tap Fix audio in Step 1 to convert the sound.`:''))}
 catch(x){say('Scan failed: '+x.message)}
 finally{if(GR)GR.mon.gain.value=1;v.playbackRate=1;v.pause();busy=false;$('find').disabled=$('render').disabled=false;$('cancel').classList.add('hidden')}}
 $('find').addEventListener('click',analyse);
@@ -655,7 +655,7 @@ exOn(OW,OH);
 try{if($('autocap').checked){say('Preparing audio for captions…');await decodePcm()}
 for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],tag=`Short ${i+1} of ${segs.length}`;capG=[];capBase=a;clipEnd=b;
 {let pw=manualWords(i,b-a);if(!pw&&$('useSubs').checked){try{const cs=await subCues(a,b);if(cs&&cs.length)pw=cs.flatMap(c=>spreadWords(c.txt,c.s-a,c.e-a)).filter(w=>w.e>0&&w.s<b-a)}catch(e){}}
-if(pw)capG=await captions(a,b,pw);else if($('autocap').checked){say(`${tag}: listening and writing captions…`);noAud=false;capG=await captions(a,b,segs[i].w);if(noAud&&!note.includes('sound could not'))note+=`\nThis video's sound could not be read by your browser (common with 5.1 surround or E-AC-3 audio), so auto captions were skipped. Use the video's subtitles or manual captions instead.`;if(cancel)break}}
+if(pw)capG=await captions(a,b,pw);else if($('autocap').checked){say(`${tag}: listening and writing captions…`);noAud=false;capG=await captions(a,b,segs[i].w);if(noAud&&!note.includes('sound could not'))note+=`\nThis video's sound could not be read by your browser (common with 5.1 surround or E-AC-3 audio), so auto captions were skipped. Tap Fix audio in Step 1, or use the video's subtitles or manual captions.`;if(cancel)break}}
 const txt=capG.map(g=>g.w.map(x=>x.t).join(' ')).join(' ');let blob=null,ext='mp4';
 if(wantFast){say(`${tag}: exporting…`);try{blob=await fastClip(a,b,await fastOpenCached(),OW,OH,p=>say(`${tag}: exporting… ${Math.round(p*100)}%`));if(cancel)break}catch(e){if(cancel)break;wantFast=false;blob=null;note=`\nFast export was not used (${(e&&e.message)||'unknown reason'}), so real-time mode ran instead.`}}
 if(!blob){if(!mime)throw new Error('this browser cannot record video.'+note);say(`Rendering ${tag.toLowerCase()}…\nKeep this tab open.${note}`);blob=await recordClip(a,b,mime);ext=mime.startsWith('video/mp4')?'mp4':'webm'}
@@ -663,6 +663,21 @@ capG=[];if(cancel)break;addItem(`${base}_short_${String(i+1).padStart(3,'0')}.${
 say((cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)+note)}
 catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
 finally{capG=[];pcmP=null;pcmKey='';busy=false;exOff();v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
+
+const loadJs=u=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('could not download the converter, check your internet'));document.head.append(e)});
+let FFp=null;
+const getFF=()=>FFp||(FFp=(async()=>{const cdn='https://cdn.jsdelivr.net/npm/';await loadJs(cdn+'@ffmpeg/util@0.12.1/dist/umd/index.js');await loadJs(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');const{toBlobURL}=FFmpegUtil,ff=new FFmpegWASM.FFmpeg();
+await ff.load({coreURL:await toBlobURL(cdn+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(cdn+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm','application/wasm'),classWorkerURL:await toBlobURL(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript')});return ff})().catch(e=>{FFp=null;throw e}));
+$('fixAudio').addEventListener('click',async()=>{if(busy||cutBusy)return;const f=$('file').files[0],n=$('fixNote'),b=$('fixAudio');if(!f){n.textContent='Choose a video first.';return}
+if(f.size>400*1048576){n.textContent='This file is too big to convert on a phone. Use the cut tool above to keep just the part you need, then press this again.';return}
+b.disabled=true;let ff=null,pg=null;try{n.textContent='Downloading the converter (about 30 MB, first time only)…';ff=await getFF();
+const mkv=/\.mkv$/i.test(f.name),inn='in.'+((f.name.split('.').pop()||'mkv').replace(/[^\w]/g,'')||'mkv');pg=({progress})=>{if(progress>=0&&progress<=1)n.textContent='Converting the sound… '+Math.round(progress*100)+'%'};ff.on('progress',pg);
+n.textContent='Converting the sound…';await ff.writeFile(inn,new Uint8Array(await f.arrayBuffer()));
+const rc=await ff.exec(['-i',inn,'-map','0:v:0','-map','0:a:0',...(mkv?['-map','0:s?','-c:s','copy']:[]),'-c:v','copy','-c:a','aac','-b:a','160k','-ac','2','out.mkv']);
+if(rc!==0)throw new Error('the converter could not process this file');
+const d=await ff.readFile('out.mkv');await ff.deleteFile(inn).catch(()=>{});await ff.deleteFile('out.mkv').catch(()=>{});
+swapSource(new File([d],f.name.replace(/\.[^.]+$/,'')+'_aac.mkv',{type:'video/x-matroska'}));n.textContent='Done. The sound is now AAC and the new video is loaded. Run Find moments again.'}
+catch(e){n.textContent='Fix audio failed: '+((e&&e.message)||e)}finally{try{ff&&pg&&ff.off('progress',pg)}catch(e){}b.disabled=false}});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 refresh();
