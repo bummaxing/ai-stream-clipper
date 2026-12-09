@@ -31,22 +31,23 @@ input[type=range],input[type=checkbox]{accent-color:var(--pink)}
 summary{color:var(--orange)}
 #pv,#sv{border:1px solid var(--pink);box-shadow:0 0 24px rgba(255,45,149,.3)}
 video{border:1px solid var(--line)}
+#mini{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:96px;z-index:60;border:2px solid var(--pink);border-radius:12px;background:#08090c;box-shadow:0 0 18px rgba(255,45,149,.5);display:none;cursor:pointer}#mini.on{display:block}@media(min-width:600px){#mini{width:150px}}
 </style></head>
-<body><main>
+<body><canvas id="mini" width="180" height="320" title="Live preview (tap to jump to the full preview)"></canvas><main>
 <div class="hero"><svg class="heroart" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff2d95"/></linearGradient><mask id="sm"><rect width="400" height="140" fill="#fff"/><rect y="100" width="400" height="2.5" fill="#000"/><rect y="108" width="400" height="3.5" fill="#000"/><rect y="117" width="400" height="4.5" fill="#000"/></mask></defs><circle cx="285" cy="112" r="52" fill="url(#sg)" mask="url(#sm)"/><rect y="126" width="400" height="14" fill="#12041f"/><g stroke="#12041f" fill="none" stroke-linecap="round"><path d="M40 134C44 108 38 90 47 66" stroke-width="4"/><path d="M47 66C32 54 16 58 6 72M47 66C36 50 22 44 8 46M47 66C58 52 74 50 88 58M47 66C60 62 76 68 84 80M47 66C46 54 50 44 58 38" stroke-width="3"/><path d="M362 134C358 112 366 94 356 72" stroke-width="4"/><path d="M356 72C372 60 388 64 398 78M356 72C368 56 382 50 396 52M356 72C344 58 328 56 314 64M356 72C342 68 326 74 318 86M356 72C358 60 354 50 346 44" stroke-width="3"/></g></svg><div class="brand"><div class="logo">✂</div><div><h1>AI Stream Clipper</h1><div class="sub">Turn gaming streams into vertical shorts</div></div></div></div>
 <div class="small warning hidden" id="compat"></div>
 
-<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline preload="auto" class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><div class="small">Works best in Chrome. For smooth results keep the video under about 250 MB and 30 minutes. Bigger files still open, but captions get slower and the browser may run out of memory, especially on a phone.</div><div class="small warning hidden" id="sizeWarn"></div>
-<details id="trimBox" class="hidden" open><summary>Cut a smaller piece from this video (optional)</summary><div class="small" id="cutNote"></div><label for="cs">Start: <b id="csVal">0:00</b></label><input id="cs" type="range" min="0" max="100" step="0.1" value="0"><label for="ce">End: <b id="ceVal">0:00</b></label><input id="ce" type="range" min="0" max="100" step="0.1" value="100"><div class="grid"><button class="btn secondary" id="setS" type="button">Start = playhead</button><button class="btn secondary" id="setE" type="button">End = playhead</button></div><div class="grid"><div><label for="cmax">Max size (MB)</label><input id="cmax" type="number" min="10" step="10" value="200"></div><div><label>&nbsp;</label><button class="btn secondary" id="fitE" type="button" style="margin-top:0">Set end to fit</button></div></div><div class="small" id="cutInfo" style="white-space:pre-wrap;margin-top:10px"></div><div class="grid"><button class="btn secondary" id="playCut" type="button">Play this piece</button><button class="btn secondary" id="resetCut" type="button">Reset</button></div><button class="btn" id="doCut" type="button">Cut and use this piece</button><div id="cutDone"></div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
+<div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*,.mkv"><video id="source" controls playsinline preload="auto" class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><div class="small">Works best in Chrome. Under about 250 MB and 30 min runs smoothest; bigger files get slower captions and may run out of memory on a phone.</div><div class="small warning hidden" id="sizeWarn"></div>
+<details id="trimBox" class="hidden" open><summary>Cut a smaller piece from this video (optional)</summary><div class="small" id="cutNote"></div><label for="cs">Start: <b id="csVal">0:00</b></label><input id="cs" type="range" min="0" max="100" step="0.1" value="0"><label for="ce">End: <b id="ceVal">0:00</b></label><input id="ce" type="range" min="0" max="100" step="0.1" value="100"><label for="cmax">Max size (MB): changing it moves End to fit</label><input id="cmax" type="number" min="10" step="10" value="200"><div class="small" id="cutInfo" style="white-space:pre-wrap;margin-top:10px"></div><button class="btn" id="doCut" type="button">Cut and use this piece</button><div id="cutDone"></div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
 
 <div class="panel"><div class="step">STEP 2</div><h2>Auto-split into shorts</h2>
 <div class="grid"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min="1" step="0.1" value="30"></div></div>
 <label for="len">Short length: <b id="lenVal">30 s</b></label><input id="len" type="range" min="10" max="30" step="1" value="30">
 <div class="small" id="plan">Load a video to see the plan.</div>
-<div class="small">The range is cut into equal pieces, each no longer than the length above (and never under 10 s unless the range itself is shorter). Leave start and end alone to split the whole video.</div></div>
+<div class="small">Splits the range into equal pieces no longer than the length above (10 s minimum). Leave start and end alone to split the whole video.</div></div>
 
-<div class="panel hidden" id="tvPanel"><div class="step">HIGHLIGHTS</div><h2>Find funny or shocking moments, or pick your own clips</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><label class="chk"><input type="checkbox" id="swearBoost" checked> Rank clips higher when they have swearing or lewd words (uses the caption model, a bit slower to scan)</label><button class="btn secondary" id="find">Find moments</button><div class="status" id="tvStatus"></div><button class="btn secondary" id="addClip">Add a clip starting at the video playhead</button><label class="chk"><input type="checkbox" id="useList"> Use this list instead of splitting evenly (gameplay mode; TV mode always uses it)</label><div id="found"></div><div class="small">Moments are found by listening for laughter, applause, gasps and sudden loud sounds, not by understanding the jokes, so review the list and untick misses. Shorts are 9:16, which works for TikTok, YouTube Shorts and Instagram Reels. Only clip shows you have the rights to post.</div></div>
-<div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout and preview</h2><div id="gameCtl"><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox"><div class="small warning"><b>Set where your facecam is.</b> Pick a frame where your face is visible, then drag a box around it on the picture.</div><label for="sf">Pick a frame</label><input id="sf" type="range" min="0" max="1000" value="0"><canvas id="sv" width="640" height="360"></canvas><div><select id="fq" class="hidden"><option value="">Quick position…</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select><button class="btn secondary" id="autoFace" style="margin-top:0">Auto-find my face</button></div><div class="status" id="fqStatus">Choose a video first, then drag a box over your facecam.</div><div class="small">Drag on the picture to draw a box around your facecam. Drag the box to move it, or its bottom-right corner to resize. Pick a different frame if the facecam is hidden.</div>
+<div class="panel hidden" id="tvPanel"><div class="step">HIGHLIGHTS</div><h2>Find funny or shocking moments, or pick your own clips</h2><label for="count">Number of shorts</label><input id="count" type="number" min="1" max="30" value="10"><label class="chk"><input type="checkbox" id="swearBoost" checked> Rank clips higher when they have swearing or lewd words (uses the caption model, a bit slower to scan)</label><button class="btn secondary" id="find">Find moments</button><div class="status" id="tvStatus"></div><button class="btn secondary" id="addClip">Add a clip starting at the video playhead</button><label class="chk"><input type="checkbox" id="useList"> Use this list instead of splitting evenly (gameplay mode; TV mode always uses it)</label><div id="found"></div><div class="small">Moments are found by sound (laughter, applause, gasps, loud spikes), not by understanding jokes, so review the list and untick misses. Shorts are 9:16 for TikTok, Shorts and Reels. Only clip shows you have the rights to post.</div></div>
+<div class="panel" id="layoutPanel"><div class="step">STEP 3</div><h2>Layout and preview</h2><div id="gameCtl"><label class="chk"><input type="checkbox" id="useFace" checked> Show facecam (untick for all gameplay)</label><div id="faceBox"><div class="small warning"><b>Set where your facecam is.</b> Pick a frame where your face is visible, then drag a box around it on the picture.</div><label for="sf">Pick a frame</label><input id="sf" type="range" min="0" max="1000" value="0"><canvas id="sv" width="640" height="360"></canvas><div><select id="fq" class="hidden"><option value="">Quick position…</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select><button class="btn secondary" id="autoFace" style="margin-top:0">Auto-find my face</button></div><div class="status" id="fqStatus">Choose a video first, then drag a box over your facecam.</div><div class="small">Drag to draw a box around your facecam. Drag the box to move it, or its bottom-right corner to resize.</div>
 <div class="hidden"><label for="layout">Facecam position</label><select id="layout"><option value="top">Top, gameplay below</option><option value="bottom">Bottom, gameplay above</option><option value="corner">Corner overlay on full gameplay</option></select>
 <div id="cornerBox" class="hidden"><label for="corner">Corner</label><select id="corner"><option value="tl">Top left</option><option value="tr" selected>Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></div>
 <label for="fs"><span id="fsLabel">Facecam height (% of short)</span>: <b id="fsVal">28</b>%</label><input id="fs" type="range" min="15" max="60" value="28">
@@ -56,20 +57,21 @@ video{border:1px solid var(--line)}
 <label for="gy">Gameplay framing: up to down</label><input id="gy" type="range" min="0" max="100" value="50">
 <label for="gz">Gameplay zoom: <b id="gzVal">1.0</b>x</label><input id="gz" type="range" min="1" max="3" step="0.1" value="1">
 </div><canvas id="pv" width="720" height="1280"></canvas>
-<div class="small" style="text-align:center;margin-top:6px">Drag the boxes to move them. Drag a box by its bottom-right corner to resize. Gameplay is purple, facecam is yellow, captions are green. Drag the green box to put the captions anywhere. Hook title (orange) and watermark (blue) can be dragged too once you type them in Step 5.</div><div class="grid"><button class="btn secondary" id="saveL">Save layout</button><button class="btn secondary" id="loadL">Load layout</button></div></div>
+<div class="small" style="text-align:center;margin-top:6px">Drag boxes to move them, or by the bottom-right corner to resize. Purple is gameplay, yellow is facecam, green is captions. Hook (orange) and watermark (blue) can be dragged once typed in Step 5. A small live preview follows you as you change settings below.</div><div class="grid"><button class="btn secondary" id="saveL">Save layout</button><button class="btn secondary" id="loadL">Load layout</button></div></div>
 
-<div class="panel"><div class="step">STEP 4</div><h2>Captions</h2><label class="chk"><input type="checkbox" id="autocap" checked> Auto captions from speech (English; downloads a small AI model once)</label><label for="capOff">Caption timing: <b id="capOffVal">0.00</b> s</label><input id="capOff" type="range" min="-0.5" max="0.5" step="0.05" value="0"><div class="small">If captions show up before the words are spoken, raise this. If they are late, lower it. It applies to the next render.</div><label for="caption">Manual caption text</label><input id="caption" type="text" placeholder="Type a caption…"><div class="small">Used on every short when auto captions are off.</div></div>
+<div class="panel"><div class="step">STEP 4</div><h2>Captions</h2><label class="chk"><input type="checkbox" id="autocap" checked> Auto captions from speech (English; downloads a small AI model once)</label><label for="capOff">Caption timing: <b id="capOffVal">0.00</b> s</label><input id="capOff" type="range" min="-0.5" max="0.5" step="0.05" value="0"><div class="small">Captions early? Raise this. Late? Lower it. Applies to the next render.</div><label for="caption">Manual caption text</label><input id="caption" type="text" placeholder="Type a caption…"><div class="small">Used on every short when auto captions are off.</div></div>
 
-<div class="panel"><div class="step">STEP 5</div><h2>Style and overlays</h2><label for="hook">Hook title (first 3 seconds)</label><input id="hook" type="text" placeholder="e.g. Wait for it…"><label for="mark">Watermark or handle</label><input id="mark" type="text" placeholder="@yourname"><div class="small" style="margin-top:16px;color:#ffb347;font-weight:700;letter-spacing:.06em">HOOK TITLE STYLE</div><label for="hkPreset">Preset</label><select id="hkPreset"><option value="classic">Classic outline</option><option value="yellow">Yellow warning box</option><option value="neon">Neon pink</option><option value="pill">Clean pill</option><option value="red">Red alert</option><option value="shadow">Soft shadow</option><option value="custom">Custom</option></select><div class="grid"><div><label for="hkFont">Font</label><select id="hkFont"><option value="impact">Impact (tall, condensed)</option><option value="heavy">Heavy sans</option><option value="clean">Clean sans</option><option value="serif">Serif</option><option value="mono">Typewriter</option></select></div><div><label for="hkStyle">Style</label><select id="hkStyle"><option value="outline">Outline</option><option value="box">Solid box</option><option value="pill">Pill per line</option><option value="neon">Neon glow</option><option value="shadow">Drop shadow</option></select></div></div><label for="hkSize">Size: <b id="hkSizeVal">54</b></label><input id="hkSize" type="range" min="32" max="100" value="54"><div class="grid"><div><label for="hkColor">Text colour</label><input id="hkColor" type="color" value="#ffffff"></div><div><label for="hkColor2">Outline / box / glow colour</label><input id="hkColor2" type="color" value="#000000"></div></div><div class="grid"><div><label for="hkDur">Shown for: <b id="hkDurVal">3</b> s</label><input id="hkDur" type="range" min="1" max="8" step="0.5" value="3"></div><div><label for="hkAnim">Animation</label><select id="hkAnim"><option value="pop">Pop in</option><option value="fade">Fade in</option><option value="slide">Slide down</option><option value="none">None</option></select></div></div><label class="chk"><input type="checkbox" id="hkCaps" checked> ALL CAPS</label><div class="small">Drag the hook on the preview to move it. Fonts like Impact depend on the device; if one is missing, a similar font is used. A faded sample shows in the preview until you type a hook.</div><label for="capStyle">Caption style</label><select id="capStyle"><option value="glow">Bold italic (glow can be switched off below)</option><option value="classic">Classic with highlighted word</option></select><label class="chk"><input type="checkbox" id="capGlowOn" checked> Glow behind captions (bold italic style)</label><div class="grid"><div><label for="capWords">Words at a time</label><select id="capWords"><option>1</option><option>2</option><option>3</option></select></div><div><label for="capGlow">Glow colour</label><input id="capGlow" type="color" value="#d41cff"></div></div><div class="grid"><div><label for="capColor">Caption highlight colour</label><input id="capColor" type="color" value="#ffe14d"></div><div><label for="capPos">Caption height: <b id="capPosVal">85</b>%</label><input id="capPos" type="range" min="8" max="96" value="85"></div></div><label class="chk"><input type="checkbox" id="bar"> Progress bar along the bottom</label><label class="chk"><input type="checkbox" id="safe"> Show TikTok, Reels and Shorts safe zones in the preview</label><label for="tags">Hashtags for the copy-post-text button</label><input id="tags" type="text" value="#shorts #fyp #viral"></div>
+<div class="panel" id="stylePanel"><div class="step">STEP 5</div><h2>Style and overlays</h2><label for="hook">Hook title (first 3 seconds)</label><input id="hook" type="text" placeholder="e.g. Wait for it…"><label for="mark">Watermark or handle</label><input id="mark" type="text" placeholder="@yourname"><div class="small" style="margin-top:16px;color:#ffb347;font-weight:700;letter-spacing:.06em">HOOK TITLE STYLE</div><label for="hkPreset">Preset</label><select id="hkPreset"><option value="classic">Classic outline</option><option value="yellow">Yellow warning box</option><option value="neon">Neon pink</option><option value="pill">Clean pill</option><option value="red">Red alert</option><option value="shadow">Soft shadow</option><option value="custom">Custom</option></select><div class="grid"><div><label for="hkFont">Font</label><select id="hkFont"><option value="impact">Impact (tall, condensed)</option><option value="heavy">Heavy sans</option><option value="clean">Clean sans</option><option value="serif">Serif</option><option value="mono">Typewriter</option></select></div><div><label for="hkStyle">Style</label><select id="hkStyle"><option value="outline">Outline</option><option value="box">Solid box</option><option value="pill">Pill per line</option><option value="neon">Neon glow</option><option value="shadow">Drop shadow</option></select></div></div><label for="hkSize">Size: <b id="hkSizeVal">54</b></label><input id="hkSize" type="range" min="32" max="100" value="54"><div class="grid"><div><label for="hkColor">Text colour</label><input id="hkColor" type="color" value="#ffffff"></div><div><label for="hkColor2">Outline / box / glow colour</label><input id="hkColor2" type="color" value="#000000"></div></div><div class="grid"><div><label for="hkDur">Shown for: <b id="hkDurVal">3</b> s</label><input id="hkDur" type="range" min="1" max="8" step="0.5" value="3"></div><div><label for="hkAnim">Animation</label><select id="hkAnim"><option value="pop">Pop in</option><option value="fade">Fade in</option><option value="slide">Slide down</option><option value="none">None</option></select></div></div><label class="chk"><input type="checkbox" id="hkCaps" checked> ALL CAPS</label><div class="small">Drag the hook on the preview to move it. Fonts depend on your device (a similar one is used if missing). A faded sample shows until you type a hook.</div><label for="capStyle">Caption style</label><select id="capStyle"><option value="glow">Bold italic (glow can be switched off below)</option><option value="classic">Classic with highlighted word</option></select><label class="chk"><input type="checkbox" id="capGlowOn" checked> Glow behind captions (bold italic style)</label><div class="grid"><div><label for="capWords">Words at a time</label><select id="capWords"><option>1</option><option>2</option><option>3</option></select></div><div><label for="capGlow">Glow colour</label><input id="capGlow" type="color" value="#d41cff"></div></div><div class="grid"><div><label for="capColor">Caption highlight colour</label><input id="capColor" type="color" value="#ffe14d"></div><div><label for="capPos">Caption height: <b id="capPosVal">85</b>%</label><input id="capPos" type="range" min="8" max="96" value="85"></div></div><label class="chk"><input type="checkbox" id="bar"> Progress bar along the bottom</label><label class="chk"><input type="checkbox" id="safe"> Show TikTok, Reels and Shorts safe zones in the preview</label><label for="tags">Hashtags for the copy-post-text button</label><input id="tags" type="text" value="#shorts #fyp #viral"></div>
 <div class="panel"><div class="step">STEP 6</div><h2>Render all shorts</h2>
-<div class="small warning">Rendering runs in real time: a 30 minute video takes about 30 minutes. Keep this tab open and on screen. Close other tabs first.</div>
+<div class="small warning">Rendering runs in real time (30 min of video takes about 30 min). Keep this tab open and on screen.</div>
 <label for="fmt">File format</label><select id="fmt"><option value="mp4">MP4 if supported (best for TikTok and Instagram)</option><option value="webm">WebM</option></select><label class="chk"><input type="checkbox" id="auto" checked> Download each short as soon as it finishes (saves memory)</label>
 <button class="btn" id="render" disabled>Render all shorts</button><button class="btn secondary hidden" id="cancel">Stop</button>
 <div class="status" id="status"></div><div id="list"></div></div>
-<div class="small">Exports MP4 where your browser supports it, otherwise WebM. Your browser may ask permission to download multiple files; allow it.</div>
+<div class="small">Exports MP4 when supported, otherwise WebM. Allow multiple downloads if asked.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),ctx=pv.getContext('2d'),W=720,H=1280;
+const mini=$('mini'),mctx=mini.getContext('2d');let miniOn=false,mQ=0,demoT=-1;
 let url=null,busy=false,cancel=false,B={f:[0,0,W,384],g:[0,384,W,896]},drag=null,GR=null,CP={x:360,y:1088},HP={x:360,y:256},MP={x:W-170,y:64},HB={h:null,m:null},clipEnd=0,moments=[],capG=[],capBase=0,asr=null,bgT=0;
 const num=(id,d)=>{const x=Number($(id).value);return Number.isFinite(x)?x:d};
 const say=t=>{$('status').textContent=t;$('tvStatus').textContent=t},tv=()=>$('mode').value==='tv',fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -100,11 +102,13 @@ const hkUi=()=>{$('hkSizeVal').textContent=$('hkSize').value;$('hkDurVal').textC
 $('hkPreset').addEventListener('input',()=>{const p=HKP[$('hkPreset').value];if(!p)return;for(const k in p)$(k).value=p[k];hkUi()});
 ['hkFont','hkStyle','hkSize','hkColor','hkColor2'].forEach(i=>$(i).addEventListener('input',()=>{$('hkPreset').value='custom'}));
 document.addEventListener('input',hkUi);hkUi();
+function playDemo(){const t0=performance.now(),step=()=>{demoT=(performance.now()-t0)/1000;if(demoT>=.6){demoT=-1;draw();return}draw();requestAnimationFrame(step)};step()}
+['hkAnim','hkPreset'].forEach(i=>$(i).addEventListener('change',()=>{if(!busy&&v.videoWidth)playDemo()}));
 function hookDraw(raw,tt,ghost){const size=num('hkSize',54),st=$('hkStyle').value,c1=$('hkColor').value,c2=$('hkColor2').value,fk=$('hkFont').value,text=$('hkCaps').checked?raw.toUpperCase():raw;
 ctx.save();ctx.font=`${fk==='impact'?400:800} ${size}px ${HF[fk]||HF.impact}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
 const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>640&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);
 const L=lines.slice(0,3),lh=size*1.2,x=HP.x,y=HP.y,ws=L.map(t=>ctx.measureText(t).width),mw=Math.max(...ws),top=y-(L.length-1)*lh-size*.85,bot=y+size*.25,px=size*.4,py=size*.22,box=[x-mw/2-px,top-py,x+mw/2+px,bot+py];
-const p=busy?Math.min(1,Math.max(0,tt/.35)):1,an=$('hkAnim').value;let sc=1,al=1,dy=0;
+const p=(busy||demoT>=0)?Math.min(1,Math.max(0,(busy?tt:demoT)/.35)):1,an=$('hkAnim').value;let sc=1,al=1,dy=0;
 if(an==='pop'){const a=1.70158,b=a+1;sc=Math.max(.01,1+b*Math.pow(p-1,3)+a*Math.pow(p-1,2));al=Math.min(1,p*3)}else if(an==='fade')al=p;else if(an==='slide'){al=p;dy=-(1-p)*70}
 const cy=(top+bot)/2;ctx.globalAlpha=al*(ghost?.55:1);ctx.translate(x,cy+dy);ctx.scale(sc,sc);ctx.translate(-x,-cy);
 const rr=(a,b,c,d,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(a,b,c-a,d-b,r);else ctx.rect(a,b,c-a,d-b)};
@@ -116,12 +120,16 @@ if(st==='shadow'){ctx.shadowColor=c2;ctx.shadowOffsetX=ctx.shadowOffsetY=size*.0
 if(st==='neon'){ctx.shadowColor=c2;ctx.shadowBlur=size*.6;ctx.lineWidth=size/18;ctx.strokeStyle=c2;ctx.strokeText(t,x,yy);ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowBlur=size*.25}
 ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0});
 ctx.restore();return box}
-function draw(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.imageSmoothingQuality='high';ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+function draw(){drawMain();const on=miniOn&&!busy;if(on!==mini.classList.contains('on'))mini.classList.toggle('on',on);if(on)mctx.drawImage(pv,0,0,180,320)}
+function miniUpd(){const r=pv.getBoundingClientRect(),a=$('layoutPanel').getBoundingClientRect(),z=$('stylePanel').getBoundingClientRect(),H2=innerHeight,on=!!v.videoWidth&&(r.bottom<40||r.top>H2-40)&&a.top<H2*.8&&z.bottom>H2*.2;if(on!==miniOn){miniOn=on;draw()}}
+const miniQ=()=>{if(!mQ)mQ=requestAnimationFrame(()=>{mQ=0;miniUpd()})};
+addEventListener('scroll',miniQ,{passive:true});addEventListener('resize',miniQ);mini.addEventListener('click',()=>pv.scrollIntoView({behavior:'smooth',block:'center'}));
+function drawMain(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.imageSmoothingQuality='high';ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
 if(tv()){const nw=performance.now();if(!busy||nw-bgT>500){bgT=nw;bgc.clearRect(0,0,105,175);bgc.filter='blur(4px)';cover(0,0,vw,vh,[0,0,105,175],.5,.5,1,bgc);bgc.filter='none'}ctx.drawImage(bg,-60,-60,W+120,H+120);const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
 else{cover(0,0,vw,vh,face?B.g:[0,0,W,H],num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
 if(face){const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)/100*vh),cw=Math.max(1,Math.min(vw-cx,num('fw',30)/100*vw)),ch=Math.max(1,Math.min(vh-cy,num('fh',35)/100*vh));cover(cx,cy,cw,ch,B.f,.5,.5,1);if(B.f[2]<W-1){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(...B.f)}}}
 const t=v.currentTime-capBase-num('capOff',0),gi=capG.findLastIndex(x=>x.s-.05<=t),g=capG[gi];
-if(capG.length){if(g&&t<Math.min(g.e+.2,capG[gi+1]?capG[gi+1].s-.05:1e9))groupDraw(g,t)}else{const cap=$('caption').value.trim();if(cap)words(cap,CP.y,36,CP.x);else if(!busy&&$('autocap').checked)groupDraw({w:[{t:'your',s:0},{t:'captions',s:.5},{t:'here',s:1}],s:0,e:2},.6)}
+if(capG.length){if(g&&t<Math.min(g.e+.2,capG[gi+1]?capG[gi+1].s-.05:1e9))groupDraw(g,t)}else{const cap=$('caption').value.trim();if(cap)words(cap,CP.y,36,CP.x);else if(!busy&&$('autocap').checked){const n=Math.max(1,Math.min(3,num('capWords',1)));groupDraw({w:[{t:'your',s:0},{t:'captions',s:.5},{t:'here',s:1}].slice(0,n),s:0,e:2},.6)}}
 const tt=busy?v.currentTime-capBase:0,hk=$('hook').value.trim(),mk=$('mark').value.trim();
 HB.h=null;HB.m=null;if((hk||!busy)&&tt<num('hkDur',3)){const b=hookDraw(hk||'Your hook here',tt,!hk);if(!busy)HB.h=b}
 if($('bar').checked){const q=busy&&clipEnd>capBase?Math.min(1,tt/(clipEnd-capBase)):.35;ctx.fillStyle='#8b7cff';ctx.fillRect(0,H-12,W*q,12)}
@@ -153,9 +161,9 @@ try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.vid
 const b=f.sort((p,q)=>q.boundingBox.width-p.boundingBox.width)[0].boundingBox,ta=$('layout').value==='corner'?16/9:W/(H*num('fs',28)/100),w=Math.min(v.videoWidth,b.width*3.6),h=Math.min(v.videoHeight,w/ta),x=Math.max(0,Math.min(v.videoWidth-w,b.x+b.width/2-w/2)),y=Math.max(0,Math.min(v.videoHeight-h,b.y+b.height/2-h/2));
 setFace(x/v.videoWidth*100,y/v.videoHeight*100,w/v.videoWidth*100,h/v.videoHeight*100);m.textContent='Facecam box set around your face. Drag to adjust.'}catch(e){m.textContent='Auto-find did not work here. Drag a box over your facecam instead.'}});
 $('fq').addEventListener('change',()=>{const q={tl:[0,0],tr:[75,0],bl:[0,70],br:[75,70]}[$('fq').value];if(q)setFace(q[0],q[1],25,30)});
-$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('sizeWarn').classList.add('hidden');$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
-v.onloadedmetadata=()=>{warmAsr();$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw();checkSize(f);initCut(f)};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
-document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();if(e.target.id==='capPos')CP.y=H*num('capPos',72)/100;refresh();draw()});
+$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;miniQ();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('sizeWarn').classList.add('hidden');$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
+v.onloadedmetadata=()=>{miniQ();warmAsr();$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw();checkSize(f);initCut(f)};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file, or open this page in Chrome for MKV.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
+document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();if(e.target.id==='capPos')CP.y=H*num('capPos',72)/100;refresh();draw();miniQ()});
 $('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
 v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});v.addEventListener('canplay',()=>{if(!busy)draw()});v.addEventListener('timeupdate',()=>{if(!busy)draw()});
 
@@ -265,41 +273,142 @@ async function mp4Cut(M,s,e){
   return{blob:new Blob([ftyp,moov,mh,...parts.map(p=>M.f.slice(p[0],p[1]))],{type:'video/mp4'}),info:r}
 }
 
+// ---- Lossless MKV cutter: block data is copied by reference, only headers, index and timestamps are rewritten ----
+const MK={SEG:0x18538067,INFO:0x1549A966,TRK:0x1654AE6B,CUES:0x1C53BB6B,CL:0x1F43B675,TC:0xE7,SB:0xA3,BG:0xA0,BLK:0xA1,REF:0xFB,POS:0xA7,PREV:0xAB,CRC:0xBF,VOID:0xEC};
+function mkVint(b,p,isId){if(p>=b.length)return null;const f=b[p];let l=1;while(l<=8&&!(f&(0x100>>l)))l++;if(l>8||p+l>b.length)return null;let v=isId?f:f&((1<<(8-l))-1);for(let i=1;i<l;i++)v=v*256+b[p+i];return{v,l,unk:!isId&&v===Math.pow(2,7*l)-1}}
+function mkEl(b,p){const i=mkVint(b,p,true);if(!i||i.l>4)return null;const z=mkVint(b,p+i.l,false);if(!z)return null;return{id:i.v,hs:i.l+z.l,size:z.v,unk:z.unk}}
+const mkCl=(C,T)=>{let lo=0,hi=C.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(C[m].tc<=T)lo=m;else hi=m-1}return lo};
+const mkUint=(b,d,n)=>{let x=0;for(let i=0;i<n;i++)x=x*256+b[d+i];return x};
+// Reads the blocks of one cluster (b = the whole cluster element). Returns each block's span, track, relative time and keyframe flag.
+function mkParse(b,hs){const out=[],n=b.length;let p=hs,tc=0;
+  while(p<n){const el=mkEl(b,p);if(!el||el.unk||p+el.hs+el.size>n)break;const s=p,d=p+el.hs,e=d+el.size;
+    if(el.id===MK.TC)tc=mkUint(b,d,el.size);
+    else if(el.id===MK.SB||el.id===MK.BG){let bd=d,key=false,ok=true;
+      if(el.id===MK.BG){ok=false;let q=d,ref=false;while(q<e){const c=mkEl(b,q);if(!c||c.unk||q+c.hs+c.size>e)break;if(c.id===MK.BLK){bd=q+c.hs;ok=true}else if(c.id===MK.REF)ref=true;q+=c.hs+c.size}key=!ref}
+      const tv=ok&&mkVint(b,bd,false);
+      if(tv&&bd+tv.l+3<=e){const o=bd+tv.l;if(el.id===MK.SB)key=!!(b[o+2]&0x80);out.push({s,e,o,tr:tv.v,rel:((b[o]<<8)|b[o+1])<<16>>16,key})}}
+    p=e}
+  return{out,tc}}
 
-let trimStop=0,CM=null,cutF=null,origF=null,cutSwap=false,cutBusy=false,cutUrl=null;
+async function mkvOpen(f){
+  const rd=async(a,n)=>new Uint8Array(await f.slice(a,Math.min(f.size,a+n)).arrayBuffer());
+  let h=await rd(0,64);const eh=mkEl(h,0);if(!eh||eh.id!==0x1A45DFA3)throw new Error('This is not a Matroska (MKV) file.');
+  const he=eh.hs+eh.size,hdr=await rd(0,he);h=await rd(he,32);const sg=mkEl(h,0);if(!sg||sg.id!==MK.SEG)throw new Error('This MKV has no video data.');
+  const s0=he+sg.hs,s1=sg.unk?f.size:Math.min(f.size,s0+sg.size);let pos=s0,inf=new Uint8Array(0),trk=null;const cl=[];
+  while(pos+8<s1){const b=await rd(pos,64),el=mkEl(b,0);if(!el)break;
+    if(el.unk&&el.id!==MK.CL)break;
+    if(el.id===MK.CL&&el.unk)throw new Error('This MKV was saved in streaming style (no sizes), so it cannot be cut here. In OBS use File, Remux Recordings first.');
+    const end=Math.min(f.size,pos+el.hs+el.size);
+    if(el.id===MK.INFO)inf=(await rd(pos+el.hs,el.size));
+    else if(el.id===MK.TRK)trk=await rd(pos+el.hs,el.size);
+    else if(el.id===MK.CL){let q=el.hs,tc=null,d0=null;
+      while(q<b.length){const x=mkEl(b,q);if(!x||x.unk||q+x.hs>b.length)break;
+        if(x.id===MK.TC){if(q+x.hs+x.size>b.length)break;tc=mkUint(b,q+x.hs,x.size)}
+        else if(x.id!==MK.POS&&x.id!==MK.PREV&&x.id!==MK.CRC&&x.id!==MK.VOID){d0=pos+q;break}
+        q+=x.hs+x.size}
+      if(tc===null)throw new Error('The video index is damaged.');if(d0===null)d0=Math.min(end,pos+q);
+      cl.push({s:pos,e:end,hs:el.hs,tc,d0,cum:0})}
+    pos=end}
+  if(!trk)throw new Error('No tracks found in this MKV.');if(!cl.length)throw new Error('No video data found in this MKV.');
+  let vt=0;{let p=0;while(p<trk.length){const x=mkEl(trk,p);if(!x||x.unk)break;const e2=p+x.hs+x.size;
+    if(x.id===0xAE){let q=p+x.hs,nm=0,ty=0;while(q<e2){const y=mkEl(trk,q);if(!y||y.unk)break;const d=q+y.hs;if(y.id===0xD7)nm=mkUint(trk,d,y.size);else if(y.id===0x83)ty=mkUint(trk,d,y.size);q=d+y.size}if(ty===1&&!vt)vt=nm}
+    p=e2}}
+  if(!vt)throw new Error('No video track found in this MKV.');
+  let scale=1e6,dT=0;{let p=0;while(p<inf.length){const x=mkEl(inf,p);if(!x||x.unk)break;const d=p+x.hs;
+    if(x.id===0x2AD7B1)scale=mkUint(inf,d,x.size)||1e6;else if(x.id===0x4489){const dv=new DataView(inf.buffer,inf.byteOffset+d,x.size);dT=x.size===8?dv.getFloat64(0):x.size===4?dv.getFloat32(0):0}
+    p=d+x.size}}
+  const tick=scale/1e9,last=cl[cl.length-1];
+  if(!(dT>last.tc)){const b=await rd(last.s,last.e-last.s),P=mkParse(b,last.hs);let m=last.tc;P.out.forEach(x=>{m=Math.max(m,P.tc+x.rel)});dT=m+Math.round(.04/tick)}
+  let a=0;cl.forEach(c=>{c.cum=a;a+=c.e-c.s});
+  return{f,mk:true,hdr,inf,trk,vt,tick,cl,durT:dT,dur:dT*tick}
+}
+
+// Quick size estimate (cluster granularity) used by the sliders.
+function mkvRange(M,s,e){const d=M.dur,C=M.cl,tk=M.tick;s=Math.max(0,Math.min(s,d));e=Math.max(s,Math.min(e,d));
+  const at=t=>{const T=t/tk,i=mkCl(C,T),c=C[i],n=i+1<C.length?C[i+1].tc:M.durT;return c.cum+Math.min(1,Math.max(0,(T-c.tc)/Math.max(1,n-c.tc)))*(c.e-c.s)};
+  return{tBase:s,tEnd:e,dur:e-s,bytes:Math.max(0,at(e)-C[mkCl(C,s/tk)].cum)}}
+
+async function mkvCut(M,s,e){
+  const f=M.f,C=M.cl,tk=M.tick,rd=async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+  s=Math.max(0,Math.min(s,M.dur));e=Math.max(s,Math.min(e,M.dur));const sT=s/tk,eT=e/tk;
+  // find the last video keyframe at or before the start
+  let ci=mkCl(C,sT),F=null;
+  for(let g=0;g<24&&ci>=0;g++,ci--){const b=await rd(C[ci].s,C[ci].e),P=mkParse(b,C[ci].hs);let k=-1;
+    P.out.forEach((x,i)=>{if(x.tr===M.vt&&x.key&&(P.tc+x.rel<=sT||(ci===0&&k<0)))k=i});
+    if(k>=0){F={b,P,k};break}}
+  if(!F)throw new Error('Could not find a keyframe near that start. Try a slightly different start.');
+  const baseT=F.P.tc+F.P.out[F.k].rel,cj=Math.max(ci,mkCl(C,eT-1e-9)),outC=[];let cur=null;
+  const open=tc=>{cur={tc:Math.max(0,tc),parts:[],len:0};outC.push(cur)};
+  const addR=(a,b)=>{const l=cur.parts[cur.parts.length-1];if(Array.isArray(l)&&l[1]===a)l[1]=b;else cur.parts.push([a,b]);cur.len+=b-a};
+  const addB=u=>{cur.parts.push(u);cur.len+=u.length};
+  const edge=(c,b,P,k,isF,isL)=>{open(isF?0:c.tc-baseT);let vs=false;
+    P.out.forEach((x,i)=>{const a=P.tc+x.rel;let ok;
+      if(x.tr===M.vt){if(isF&&(i<k||a<baseT))ok=false;else if(isL&&(vs||a>=eT)){vs=true;ok=false}else ok=true}
+      else ok=(!isF||a>=baseT)&&(!isL||a<eT);
+      if(!ok)return;const na=a-baseT;let rel=na-cur.tc;if(rel>32767||rel<-32768){open(na);rel=0}
+      if(rel===x.rel)addR(c.s+x.s,c.s+x.e);else{const u=b.slice(x.s,x.e);u[x.o-x.s]=(rel>>8)&255;u[x.o-x.s+1]=rel&255;addB(u)}})};
+  for(let i=ci;i<=cj;i++){const c=C[i];
+    if(i===ci)edge(c,F.b,F.P,F.k,true,i===cj);
+    else if(i===cj){const b=await rd(c.s,c.e);edge(c,b,mkParse(b,c.hs),-1,false,true)}
+    else{open(c.tc-baseT);cur.parts.push([c.d0,c.e]);cur.len=c.e-c.d0}}
+  const V=outC.filter(c=>c.len>0);if(!V.length)throw new Error('Nothing to cut in that range.');
+  // element writers
+  const cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+  const be=(n,l)=>{const o=new Uint8Array(l);for(let i=l-1;i>=0;i--){o[i]=n%256;n=Math.floor(n/256)}return o};
+  const idb=id=>{const a=[];while(id>0){a.unshift(id%256);id=Math.floor(id/256)}return Uint8Array.from(a)};
+  const sz=n=>{let l=1;while(n>=Math.pow(2,7*l)-1)l++;const o=be(n,l);o[0]|=0x80>>(l-1);return o};
+  const sz8=n=>{const o=be(n,8);o[0]=1;return o};
+  const el=(id,a)=>{const c=cat(a);return cat([idb(id),sz(c.length),c])};
+  const ufix=(id,n,l)=>cat([idb(id),sz(l),be(n,l)]);
+  const umin=(id,n)=>{let l=1;while(n>=Math.pow(256,l))l++;return ufix(id,n,l)};
+  const tBase=baseT*tk,tEnd=Math.max(tBase,Math.min(e,M.dur));
+  // Info with the new duration
+  const keep=[];{let p=0;while(p<M.inf.length){const x=mkEl(M.inf,p);if(!x||x.unk||p+x.hs+x.size>M.inf.length)break;if(x.id!==0x4489)keep.push(M.inf.slice(p,p+x.hs+x.size));p+=x.hs+x.size}}
+  const dv=new Uint8Array(8);new DataView(dv.buffer).setFloat64(0,(tEnd-tBase)/tk);keep.push(cat([idb(0x4489),sz(8),dv]));
+  const info=el(MK.INFO,keep),trk=el(MK.TRK,[M.trk]);
+  const seek=(id,p)=>el(0x4DBB,[el(0x53AB,[idb(id)]),ufix(0x53AC,p,8)]),shOf=p=>el(0x114D9B74,[seek(MK.INFO,p[0]),seek(MK.TRK,p[1]),seek(MK.CUES,p[2])]);
+  const cue=(tc,p)=>el(0xBB,[ufix(0xB3,tc,8),el(0xB7,[ufix(0xF7,M.vt,4),ufix(0xF1,p,8)])]),cuesOf=ps=>el(MK.CUES,V.map((c,i)=>cue(c.tc,ps[i])));
+  const shLen=shOf([0,0,0]).length,cuesLen=cuesOf(V.map(()=>0)).length,cStart=shLen+info.length+trk.length+cuesLen;
+  const heads=V.map(c=>{const t=umin(MK.TC,c.tc);return cat([idb(MK.CL),sz(t.length+c.len),t])});
+  const pos=[];let off=cStart;V.forEach((c,i)=>{pos.push(off);off+=heads[i].length+c.len});
+  if(M.hdr.length+16+off>4200000000)throw new Error('The piece is over 4 GB. Choose a shorter piece.');
+  const parts=[M.hdr,cat([idb(MK.SEG),sz8(off)]),shOf([shLen,shLen+info.length,shLen+info.length+trk.length]),info,trk,cuesOf(pos)];
+  V.forEach((c,i)=>{parts.push(heads[i]);c.parts.forEach(p=>parts.push(Array.isArray(p)?f.slice(p[0],p[1]):p))});
+  return{blob:new Blob(parts,{type:'video/x-matroska'}),info:{tBase,tEnd,dur:tEnd-tBase,bytes:off}}
+}
+const cutOpen=async f=>{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());return h[0]===0x1A&&h[1]===0x45&&h[2]===0xDF&&h[3]===0xA3?mkvOpen(f):mp4Open(f)};
+const cutRange=(M,s,e)=>M.mk?mkvRange(M,s,e):mp4Range(M,s,e);
+
+
+let CM=null,cutF=null,origF=null,cutSwap=false,cutBusy=false,cutUrl=null;
 const mbs=b=>b>=1048576*1000?(b/1073741824).toFixed(2)+' GB':Math.round(b/1048576)+' MB';
 function checkSize(f){const mb=f.size/1048576,d=v.duration||0,w=$('sizeWarn');let m='';
-if(mb>1500||d>7200)m=`Very large video (${mbs(f.size)}, ${fmt(d)}). This is likely to slow down or crash the browser, especially on a phone. Use the cut tool below to take just the part you need (instant, no quality loss), then carry on with that piece.`;
-else if(mb>250||d>1800)m=`Large video (${mbs(f.size)}, ${fmt(d)}). Above 250 MB or 30 minutes, captions switch to a slower mode and memory use goes up. The cut tool below can take out just the part you need.`;
+if(mb>1500||d>7200)m=`Very large video (${mbs(f.size)}, ${fmt(d)}). Likely to slow down or crash the browser, especially on a phone. Use the cut tool below to keep just the part you need.`;
+else if(mb>250||d>1800)m=`Large video (${mbs(f.size)}, ${fmt(d)}). Over 250 MB or 30 min, captions are slower and memory use goes up. The cut tool below can trim it.`;
 w.textContent=m;w.classList.toggle('hidden',!m)}
-const CUTIDS=['cs','ce','setS','setE','fitE','cmax','playCut','resetCut','doCut'];
+const CUTIDS=['cs','ce','cmax','doCut'];
 const setCutUi=on=>CUTIDS.forEach(i=>$(i).disabled=!on);
 async function initCut(f){CM=null;cutF=f;$('trimBox').classList.remove('hidden');$('cutNote').textContent='Reading the video index…';$('cutInfo').textContent='';setCutUi(false);
-try{const M=await mp4Open(f);if(cutF!==f)return;CM=M;const d=M.dur;$('cs').max=$('ce').max=d;$('cs').value=0;$('ce').value=d;setCutUi(true);
-$('cutNote').textContent='Choose the part you want to keep, then tap Cut. It is lossless and nearly instant: the video is not re-encoded, so quality stays exactly the same. The result replaces the video in this app and you can also save it.';updCut()}
+try{const M=await cutOpen(f);if(cutF!==f)return;CM=M;const d=M.dur;$('cs').max=$('ce').max=d;$('cs').value=0;$('ce').value=d;setCutUi(true);
+$('cutNote').textContent='Choose the part to keep, then tap Cut. It is lossless and nearly instant (no re-encoding). The piece replaces the video in this app, and you can also save it.';updCut()}
 catch(e){if(cutF!==f)return;CM=null;$('cutNote').textContent=((e&&e.message)||'This file cannot be cut here.')+' You can still use it as it is, or cut it in your phone gallery or a video editor first.';setCutUi(false)}}
 function cutSel(){const d=CM.dur;let s=Math.max(0,Math.min(Number($('cs').value),d-1)),e=Math.max(s+1,Math.min(Number($('ce').value),d));return[s,e]}
-function updCut(){if(!CM)return;const[s,e]=cutSel(),r=mp4Range(CM,s,e);$('csVal').textContent=fmt(s);$('ceVal').textContent=fmt(e);
+function updCut(){if(!CM)return;const[s,e]=cutSel(),r=cutRange(CM,s,e);$('csVal').textContent=fmt(s);$('ceVal').textContent=fmt(e);
 let m=`Keeping about ${fmt(r.dur)} · ${mbs(r.bytes)} (the original is ${mbs(cutF.size)})`;
-if(r.tBase<s-.25)m+=`\nThe piece starts at ${fmt(r.tBase)}, the nearest keyframe before your start, so the first frame is clean.`;
-if(r.bytes>250*1048576)m+='\nOver 250 MB: captions will use the slower mode. A smaller piece works best.';
-if(r.dur<10)m+='\nFinding moments needs at least 10 seconds.';$('cutInfo').textContent=m}
+if(r.tBase<s-.25)m+=`\nStarts at ${fmt(r.tBase)} (nearest keyframe before your start).`;
+if(r.bytes>250*1048576)m+='\nOver 250 MB: captions will be slower.';
+if(r.dur<10)m+='\nHighlights need at least 10 s.';$('cutInfo').textContent=m}
 $('cs').addEventListener('input',()=>{if(!CM||busy)return;const s=Math.max(0,Math.min(Number($('cs').value),Number($('ce').value)-1));$('cs').value=s;updCut();v.currentTime=s});
 $('ce').addEventListener('input',()=>{if(!CM||busy)return;const e=Math.min(CM.dur,Math.max(Number($('ce').value),Number($('cs').value)+1));$('ce').value=e;updCut();v.currentTime=Math.max(0,e-.1)});
-$('setS').addEventListener('click',()=>{if(!CM||busy)return;$('cs').value=Math.max(0,Math.min(v.currentTime,Number($('ce').value)-1));updCut()});
-$('setE').addEventListener('click',()=>{if(!CM||busy)return;$('ce').value=Math.min(CM.dur,Math.max(v.currentTime,Number($('cs').value)+1));updCut()});
-$('fitE').addEventListener('click',()=>{if(!CM||busy)return;const target=Math.max(1,num('cmax',200))*1048576,[s]=cutSel();
-if(mp4Range(CM,s,s+1).bytes>target){$('cutInfo').textContent='Even one second from this start is bigger than that size. Raise the max size.';return}
-let lo=s+1,hi=CM.dur;if(mp4Range(CM,s,hi).bytes<=target){$('ce').value=hi}else{for(let k=0;k<30;k++){const m=(lo+hi)/2;if(mp4Range(CM,s,m).bytes<=target)lo=m;else hi=m}$('ce').value=Math.floor(lo*10)/10}
-updCut();$('cutInfo').textContent+=`\nEnd set so the piece fits within ${mbs(target)}.`});
-$('playCut').addEventListener('click',()=>{if(!CM||busy)return;const[s,e]=cutSel();trimStop=e;v.currentTime=s;v.play()});
-$('resetCut').addEventListener('click',()=>{if(!CM||busy)return;$('cs').value=0;$('ce').value=CM.dur;updCut();v.currentTime=0});
-v.addEventListener('timeupdate',()=>{if(trimStop&&!busy&&v.currentTime>=trimStop){v.pause();trimStop=0}});
-v.addEventListener('pause',()=>{if(!busy&&v.currentTime<trimStop-.3)trimStop=0});
+function fitEnd(){if(!CM||busy||cutBusy)return;const target=Math.max(1,num('cmax',200))*1048576,[s]=cutSel();
+if(cutRange(CM,s,s+1).bytes>target){$('cutInfo').textContent='Even one second from this start is bigger than that size. Raise the max size.';return}
+let lo=s+1,hi=CM.dur;if(cutRange(CM,s,hi).bytes<=target){$('ce').value=hi}else{for(let k=0;k<30;k++){const m=(lo+hi)/2;if(cutRange(CM,s,m).bytes<=target)lo=m;else hi=m}$('ce').value=Math.floor(lo*10)/10}
+updCut();$('cutInfo').textContent+=`\nEnd moved so the piece fits within ${mbs(target)}.`}
+$('cmax').addEventListener('change',fitEnd);
 function swapSource(file){const dt=new DataTransfer();dt.items.add(file);$('file').files=dt.files;cutSwap=true;$('file').dispatchEvent(new Event('change',{bubbles:true}))}
 $('file').addEventListener('change',()=>{if(cutSwap){cutSwap=false;return}origF=$('file').files[0]||null;$('cutDone').innerHTML=''});
 $('doCut').addEventListener('click',async()=>{if(!CM||busy||cutBusy)return;cutBusy=true;setCutUi(false);$('cutInfo').textContent='Cutting…';
-try{const[s,e]=cutSel(),{blob,info}=await mp4Cut(CM,s,e),base=(cutF.name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_').slice(0,60),name=`${base}_cut_${Math.round(info.tBase)}s-${Math.round(info.tEnd)}s.mp4`,nf=new File([blob],name,{type:'video/mp4',lastModified:Date.now()});
+try{const[s,e]=cutSel(),mkv=CM.mk,{blob,info}=await(mkv?mkvCut:mp4Cut)(CM,s,e),base=(cutF.name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_').slice(0,60),ext=mkv?(/\.webm$/i.test(cutF.name)?'webm':'mkv'):'mp4',name=`${base}_cut_${Math.round(info.tBase)}s-${Math.round(info.tEnd)}s.${ext}`,nf=new File([blob],name,{type:mkv?(cutF.type||'video/x-matroska'):'video/mp4',lastModified:Date.now()});
 if(cutUrl)URL.revokeObjectURL(cutUrl);cutUrl=URL.createObjectURL(nf);const box=$('cutDone');box.innerHTML='';
 const t=document.createElement('div');t.className='status';t.textContent=`Done: ${fmt(info.dur)} · ${mbs(nf.size)}. This piece is now the video used in this app.`;const a=document.createElement('a');a.href=cutUrl;a.download=name;a.textContent='Save this piece to your device';a.style.display='block';a.style.marginTop='8px';a.style.color='var(--teal)';box.append(t,a);
 if(origF&&origF!==nf){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='Go back to the original video';b.onclick=()=>{if(busy)return;box.innerHTML='';swapSource(origF)};box.append(b)}
