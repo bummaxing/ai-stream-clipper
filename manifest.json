@@ -1,12 +1,12 @@
 {
-  "name": "AI Stream Clipper",
-  "short_name": "Stream Clipper",
-  "description": "Create vertical gaming clips from stream videos.",
+  "name": "Clippy",
+  "short_name": "Clippy",
+  "description": "Turn long videos into shorts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101116",
-  "theme_color": "#101116",
+  "background_color": "#12041f",
+  "theme_color": "#12041f",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
