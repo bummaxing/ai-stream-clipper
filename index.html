@@ -666,8 +666,10 @@ finally{capG=[];pcmP=null;pcmKey='';busy=false;exOff();v.muted=false;$('render')
 
 const loadJs=u=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('could not download the converter, check your internet'));document.head.append(e)});
 let FFp=null;
-const getFF=()=>FFp||(FFp=(async()=>{const cdn='https://cdn.jsdelivr.net/npm/';await loadJs(cdn+'@ffmpeg/util@0.12.1/dist/umd/index.js');await loadJs(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');const{toBlobURL}=FFmpegUtil,ff=new FFmpegWASM.FFmpeg();
-await ff.load({coreURL:await toBlobURL(cdn+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(cdn+'@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm','application/wasm'),classWorkerURL:await toBlobURL(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript')});return ff})().catch(e=>{FFp=null;throw e}));
+const getFF=()=>FFp||(FFp=(async()=>{const cdn='https://cdn.jsdelivr.net/npm/';await loadJs(cdn+'@ffmpeg/util@0.12.1/dist/umd/index.js');await loadJs(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');const{toBlobURL}=FFmpegUtil;let last=null;
+for(const kind of['umd','esm']){const ff=new FFmpegWASM.FFmpeg();try{const core=cdn+'@ffmpeg/core@0.12.6/dist/'+kind+'/';
+await ff.load({coreURL:await toBlobURL(core+'ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(core+'ffmpeg-core.wasm','application/wasm'),classWorkerURL:await toBlobURL(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript')});return ff}catch(e){last=e;try{ff.terminate()}catch(e2){}}}
+throw last})().catch(e=>{FFp=null;throw e}));
 $('fixAudio').addEventListener('click',async()=>{if(busy||cutBusy)return;const f=$('file').files[0],n=$('fixNote'),b=$('fixAudio');if(!f){n.textContent='Choose a video first.';return}
 if(f.size>400*1048576){n.textContent='This file is too big to convert on a phone. Use the cut tool above to keep just the part you need, then press this again.';return}
 b.disabled=true;let ff=null,pg=null;try{n.textContent='Downloading the converter (about 30 MB, first time only)…';ff=await getFF();
