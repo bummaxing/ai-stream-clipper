@@ -1,1 +1,1 @@
-# ai-stream-clipper
+# clippy
