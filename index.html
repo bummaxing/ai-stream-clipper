@@ -37,7 +37,7 @@ video{border:1px solid var(--line)}
 <div class="small warning hidden" id="compat"></div>
 
 <div class="panel"><div class="step">STEP 1</div><h2>Choose your stream video</h2><input class="file" id="file" type="file" accept="video/*"><video id="source" controls playsinline preload="auto" class="hidden"></video><div class="small" id="fileInfo">Your video stays on this device.</div><div class="small">Works best in Chrome. For smooth results keep the video under about 250 MB and 30 minutes. Bigger files still open, but captions get slower and the browser may run out of memory, especially on a phone.</div><div class="small warning hidden" id="sizeWarn"></div>
-<details id="trimBox" class="hidden"><summary>Trim the video (optional)</summary><label for="ts">Start: <b id="tsVal">0:00</b></label><input id="ts" type="range" min="0" max="100" step="0.1" value="0"><label for="te">End: <b id="teVal">0:00</b></label><input id="te" type="range" min="0" max="100" step="0.1" value="100"><div class="small" id="trimInfo"></div><div class="grid"><button class="btn secondary" id="setS" type="button">Start = playhead</button><button class="btn secondary" id="setE" type="button">End = playhead</button></div><div class="grid"><button class="btn secondary" id="playTrim" type="button">Play trimmed part</button><button class="btn secondary" id="resetTrim" type="button">Reset</button></div><div class="small">Everything after this (finding moments, splitting and rendering) only uses the part you keep. Trimming saves scanning and render time, but your browser still opens the whole file. For very large files, cut the video down in your phone gallery or an editor first.</div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
+<details id="trimBox" class="hidden" open><summary>Cut a smaller piece from this video (optional)</summary><div class="small" id="cutNote"></div><label for="cs">Start: <b id="csVal">0:00</b></label><input id="cs" type="range" min="0" max="100" step="0.1" value="0"><label for="ce">End: <b id="ceVal">0:00</b></label><input id="ce" type="range" min="0" max="100" step="0.1" value="100"><div class="grid"><button class="btn secondary" id="setS" type="button">Start = playhead</button><button class="btn secondary" id="setE" type="button">End = playhead</button></div><div class="grid"><div><label for="cmax">Max size (MB)</label><input id="cmax" type="number" min="10" step="10" value="200"></div><div><label>&nbsp;</label><button class="btn secondary" id="fitE" type="button" style="margin-top:0">Set end to fit</button></div></div><div class="small" id="cutInfo" style="white-space:pre-wrap;margin-top:10px"></div><div class="grid"><button class="btn secondary" id="playCut" type="button">Play this piece</button><button class="btn secondary" id="resetCut" type="button">Reset</button></div><button class="btn" id="doCut" type="button">Cut and use this piece</button><div id="cutDone"></div></details><label for="mode">Mode</label><select id="mode"><option value="game">Gameplay stream (facecam and gameplay layout)</option><option value="tv">TV show (find funny and shocking moments)</option></select></div>
 
 <div class="panel"><div class="step">STEP 2</div><h2>Auto-split into shorts</h2>
 <div class="grid"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min="1" step="0.1" value="30"></div></div>
@@ -60,7 +60,7 @@ video{border:1px solid var(--line)}
 
 <div class="panel"><div class="step">STEP 4</div><h2>Captions</h2><label class="chk"><input type="checkbox" id="autocap" checked> Auto captions from speech (English; downloads a small AI model once)</label><label for="capOff">Caption timing: <b id="capOffVal">0.00</b> s</label><input id="capOff" type="range" min="-0.5" max="0.5" step="0.05" value="0"><div class="small">If captions show up before the words are spoken, raise this. If they are late, lower it. It applies to the next render.</div><label for="caption">Manual caption text</label><input id="caption" type="text" placeholder="Type a caption…"><div class="small">Used on every short when auto captions are off.</div></div>
 
-<div class="panel"><div class="step">STEP 5</div><h2>Style and overlays</h2><label for="hook">Hook title (first 3 seconds)</label><input id="hook" type="text" placeholder="e.g. Wait for it…"><label for="mark">Watermark or handle</label><input id="mark" type="text" placeholder="@yourname"><label for="capStyle">Caption style</label><select id="capStyle"><option value="glow">Bold italic with colour glow (like your example)</option><option value="classic">Classic with highlighted word</option></select><div class="grid"><div><label for="capWords">Words at a time</label><select id="capWords"><option>1</option><option>2</option><option>3</option></select></div><div><label for="capGlow">Glow colour</label><input id="capGlow" type="color" value="#d41cff"></div></div><div class="grid"><div><label for="capColor">Caption highlight colour</label><input id="capColor" type="color" value="#ffe14d"></div><div><label for="capPos">Caption height: <b id="capPosVal">85</b>%</label><input id="capPos" type="range" min="8" max="96" value="85"></div></div><label class="chk"><input type="checkbox" id="bar"> Progress bar along the bottom</label><label class="chk"><input type="checkbox" id="safe"> Show TikTok, Reels and Shorts safe zones in the preview</label><label for="tags">Hashtags for the copy-post-text button</label><input id="tags" type="text" value="#shorts #fyp #viral"></div>
+<div class="panel"><div class="step">STEP 5</div><h2>Style and overlays</h2><label for="hook">Hook title (first 3 seconds)</label><input id="hook" type="text" placeholder="e.g. Wait for it…"><label for="mark">Watermark or handle</label><input id="mark" type="text" placeholder="@yourname"><div class="small" style="margin-top:16px;color:#ffb347;font-weight:700;letter-spacing:.06em">HOOK TITLE STYLE</div><label for="hkPreset">Preset</label><select id="hkPreset"><option value="classic">Classic outline</option><option value="yellow">Yellow warning box</option><option value="neon">Neon pink</option><option value="pill">Clean pill</option><option value="red">Red alert</option><option value="shadow">Soft shadow</option><option value="custom">Custom</option></select><div class="grid"><div><label for="hkFont">Font</label><select id="hkFont"><option value="impact">Impact (tall, condensed)</option><option value="heavy">Heavy sans</option><option value="clean">Clean sans</option><option value="serif">Serif</option><option value="mono">Typewriter</option></select></div><div><label for="hkStyle">Style</label><select id="hkStyle"><option value="outline">Outline</option><option value="box">Solid box</option><option value="pill">Pill per line</option><option value="neon">Neon glow</option><option value="shadow">Drop shadow</option></select></div></div><label for="hkSize">Size: <b id="hkSizeVal">54</b></label><input id="hkSize" type="range" min="32" max="100" value="54"><div class="grid"><div><label for="hkColor">Text colour</label><input id="hkColor" type="color" value="#ffffff"></div><div><label for="hkColor2">Outline / box / glow colour</label><input id="hkColor2" type="color" value="#000000"></div></div><div class="grid"><div><label for="hkDur">Shown for: <b id="hkDurVal">3</b> s</label><input id="hkDur" type="range" min="1" max="8" step="0.5" value="3"></div><div><label for="hkAnim">Animation</label><select id="hkAnim"><option value="pop">Pop in</option><option value="fade">Fade in</option><option value="slide">Slide down</option><option value="none">None</option></select></div></div><label class="chk"><input type="checkbox" id="hkCaps" checked> ALL CAPS</label><div class="small">Drag the hook on the preview to move it. Fonts like Impact depend on the device; if one is missing, a similar font is used. A faded sample shows in the preview until you type a hook.</div><label for="capStyle">Caption style</label><select id="capStyle"><option value="glow">Bold italic (glow can be switched off below)</option><option value="classic">Classic with highlighted word</option></select><label class="chk"><input type="checkbox" id="capGlowOn" checked> Glow behind captions (bold italic style)</label><div class="grid"><div><label for="capWords">Words at a time</label><select id="capWords"><option>1</option><option>2</option><option>3</option></select></div><div><label for="capGlow">Glow colour</label><input id="capGlow" type="color" value="#d41cff"></div></div><div class="grid"><div><label for="capColor">Caption highlight colour</label><input id="capColor" type="color" value="#ffe14d"></div><div><label for="capPos">Caption height: <b id="capPosVal">85</b>%</label><input id="capPos" type="range" min="8" max="96" value="85"></div></div><label class="chk"><input type="checkbox" id="bar"> Progress bar along the bottom</label><label class="chk"><input type="checkbox" id="safe"> Show TikTok, Reels and Shorts safe zones in the preview</label><label for="tags">Hashtags for the copy-post-text button</label><input id="tags" type="text" value="#shorts #fyp #viral"></div>
 <div class="panel"><div class="step">STEP 6</div><h2>Render all shorts</h2>
 <div class="small warning">Rendering runs in real time: a 30 minute video takes about 30 minutes. Keep this tab open and on screen. Close other tabs first.</div>
 <label for="fmt">File format</label><select id="fmt"><option value="mp4">MP4 if supported (best for TikTok and Instagram)</option><option value="webm">WebM</option></select><label class="chk"><input type="checkbox" id="auto" checked> Download each short as soon as it finishes (saves memory)</label>
@@ -87,11 +87,35 @@ function cover(sx,sy,sw,sh,r,fx,fy,z,c=ctx){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=
 function words(text,y,size,xc=W/2){ctx.font=`900 ${size}px system-ui`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>650&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);const L=lines.slice(0,2);let mw=0;L.forEach((t,i,a)=>{const yy=y-(a.length-1-i)*size*1.2;ctx.strokeText(t,xc,yy);ctx.fillText(t,xc,yy);mw=Math.max(mw,ctx.measureText(t).width)});return[xc-mw/2-14,y-(L.length-1)*size*1.2-size-6,xc+mw/2+14,y+size*.3+6]}
 function glowDraw(g,t){const f=z=>`italic 900 ${z}px Impact,"Arial Black",system-ui`;if(g.tx===undefined){g.tx=g.w.map(x=>x.t.toUpperCase()).join(' ');let s=112;ctx.font=f(s);while(ctx.measureText(g.tx).width>620&&s>44){s-=6;ctx.font=f(s)}g.sz=s;g.wd=ctx.measureText(g.tx).width}
 const tx=g.tx,size=g.sz,w=g.wd,gc=$('capGlow').value,cx=CP.x,cy=CP.y,R=Math.max(w*.6,size*1.2);
-ctx.save();ctx.translate(cx,cy-size*.3);ctx.scale(1.5,.7);const gr=ctx.createRadialGradient(0,0,4,0,0,R);gr.addColorStop(0,gc);gr.addColorStop(.5,gc+'aa');gr.addColorStop(1,gc+'00');ctx.fillStyle=gr;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore();
+if($('capGlowOn').checked){ctx.save();ctx.translate(cx,cy-size*.3);ctx.scale(1.5,.7);const gr=ctx.createRadialGradient(0,0,4,0,0,R);gr.addColorStop(0,gc);gr.addColorStop(.5,gc+'aa');gr.addColorStop(1,gc+'00');ctx.fillStyle=gr;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore()}
 ctx.font=f(size);ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#2b0a66';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=12;ctx.shadowOffsetY=6;ctx.strokeText(tx,cx,cy);ctx.shadowColor='transparent';ctx.shadowOffsetY=0;ctx.fillStyle='#fff';ctx.fillText(tx,cx,cy)}
 function groupDraw(g,t){if($('capStyle').value==='glow')return glowDraw(g,t);let size=64;ctx.font=`900 ${size}px system-ui`;const tx=g.w.map(x=>x.t.toUpperCase()),tot=()=>ctx.measureText(tx.join(' ')).width;while(tot()>650&&size>34){size-=4;ctx.font=`900 ${size}px system-ui`}
 ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';const sp=ctx.measureText(' ').width,act=g.w.findLastIndex(w=>w.s-.03<=t),y=CP.y;let x=CP.x-tot()/2;
 tx.forEach((q,i)=>{ctx.strokeText(q,x,y);ctx.fillStyle=i===act?$('capColor').value:'#fff';ctx.fillText(q,x,y);x+=ctx.measureText(q).width+sp})}
+const HF={impact:'Impact,"Arial Narrow Bold",system-ui,sans-serif',heavy:'"Arial Black","Arial Bold",system-ui,sans-serif',clean:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Courier New",monospace'};
+const HKP={classic:{hkFont:'impact',hkStyle:'outline',hkColor:'#ffffff',hkColor2:'#000000',hkSize:54},yellow:{hkFont:'heavy',hkStyle:'box',hkColor:'#111111',hkColor2:'#ffe14d',hkSize:50},neon:{hkFont:'heavy',hkStyle:'neon',hkColor:'#ffffff',hkColor2:'#ff2d95',hkSize:54},pill:{hkFont:'clean',hkStyle:'pill',hkColor:'#ffffff',hkColor2:'#000000',hkSize:44},red:{hkFont:'impact',hkStyle:'box',hkColor:'#ffffff',hkColor2:'#e11d2e',hkSize:58},shadow:{hkFont:'heavy',hkStyle:'shadow',hkColor:'#ffffff',hkColor2:'#000000',hkSize:52}};
+const HKI=['hkPreset','hkFont','hkStyle','hkSize','hkColor','hkColor2','hkDur','hkAnim','hkCaps','capGlowOn'];
+const HKG=()=>HKI.map(i=>{const e=$(i);return e.type==='checkbox'?e.checked:e.value}),HKS=a=>HKI.forEach((i,k)=>{if(a[k]===undefined)return;const e=$(i);if(e.type==='checkbox')e.checked=!!a[k];else e.value=a[k]});
+const hkUi=()=>{$('hkSizeVal').textContent=$('hkSize').value;$('hkDurVal').textContent=$('hkDur').value;$('capGlow').disabled=!$('capGlowOn').checked;$('capGlow').style.opacity=$('capGlowOn').checked?1:.4};
+$('hkPreset').addEventListener('input',()=>{const p=HKP[$('hkPreset').value];if(!p)return;for(const k in p)$(k).value=p[k];hkUi()});
+['hkFont','hkStyle','hkSize','hkColor','hkColor2'].forEach(i=>$(i).addEventListener('input',()=>{$('hkPreset').value='custom'}));
+document.addEventListener('input',hkUi);hkUi();
+function hookDraw(raw,tt,ghost){const size=num('hkSize',54),st=$('hkStyle').value,c1=$('hkColor').value,c2=$('hkColor2').value,fk=$('hkFont').value,text=$('hkCaps').checked?raw.toUpperCase():raw;
+ctx.save();ctx.font=`${fk==='impact'?400:800} ${size}px ${HF[fk]||HF.impact}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
+const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>640&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);
+const L=lines.slice(0,3),lh=size*1.2,x=HP.x,y=HP.y,ws=L.map(t=>ctx.measureText(t).width),mw=Math.max(...ws),top=y-(L.length-1)*lh-size*.85,bot=y+size*.25,px=size*.4,py=size*.22,box=[x-mw/2-px,top-py,x+mw/2+px,bot+py];
+const p=busy?Math.min(1,Math.max(0,tt/.35)):1,an=$('hkAnim').value;let sc=1,al=1,dy=0;
+if(an==='pop'){const a=1.70158,b=a+1;sc=Math.max(.01,1+b*Math.pow(p-1,3)+a*Math.pow(p-1,2));al=Math.min(1,p*3)}else if(an==='fade')al=p;else if(an==='slide'){al=p;dy=-(1-p)*70}
+const cy=(top+bot)/2;ctx.globalAlpha=al*(ghost?.55:1);ctx.translate(x,cy+dy);ctx.scale(sc,sc);ctx.translate(-x,-cy);
+const rr=(a,b,c,d,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(a,b,c-a,d-b,r);else ctx.rect(a,b,c-a,d-b)};
+if(st==='box'){ctx.fillStyle=c2;rr(box[0],box[1],box[2],box[3],size*.25);ctx.fill()}
+if(st==='pill'){ctx.fillStyle=c2;L.forEach((t,i)=>{const yy=y-(L.length-1-i)*lh,w=ws[i]+px*1.4,t0=yy-size*.85-py*.6,b0=yy+size*.25+py*.6;rr(x-w/2,t0,x+w/2,b0,(b0-t0)/2);ctx.fill()})}
+L.forEach((t,i)=>{const yy=y-(L.length-1-i)*lh;
+if(st==='outline'){ctx.lineWidth=size/5;ctx.strokeStyle=c2;ctx.strokeText(t,x,yy)}
+if(st==='shadow'){ctx.shadowColor=c2;ctx.shadowOffsetX=ctx.shadowOffsetY=size*.08;ctx.shadowBlur=0}
+if(st==='neon'){ctx.shadowColor=c2;ctx.shadowBlur=size*.6;ctx.lineWidth=size/18;ctx.strokeStyle=c2;ctx.strokeText(t,x,yy);ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowBlur=size*.25}
+ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0});
+ctx.restore();return box}
 function draw(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.imageSmoothingQuality='high';ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
 if(tv()){const nw=performance.now();if(!busy||nw-bgT>500){bgT=nw;bgc.clearRect(0,0,105,175);bgc.filter='blur(4px)';cover(0,0,vw,vh,[0,0,105,175],.5,.5,1,bgc);bgc.filter='none'}ctx.drawImage(bg,-60,-60,W+120,H+120);const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
 else{cover(0,0,vw,vh,face?B.g:[0,0,W,H],num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
@@ -99,7 +123,7 @@ if(face){const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)
 const t=v.currentTime-capBase-num('capOff',0),gi=capG.findLastIndex(x=>x.s-.05<=t),g=capG[gi];
 if(capG.length){if(g&&t<Math.min(g.e+.2,capG[gi+1]?capG[gi+1].s-.05:1e9))groupDraw(g,t)}else{const cap=$('caption').value.trim();if(cap)words(cap,CP.y,36,CP.x);else if(!busy&&$('autocap').checked)groupDraw({w:[{t:'your',s:0},{t:'captions',s:.5},{t:'here',s:1}],s:0,e:2},.6)}
 const tt=busy?v.currentTime-capBase:0,hk=$('hook').value.trim(),mk=$('mark').value.trim();
-HB.h=null;HB.m=null;if(hk&&tt<3){const b=words(hk.toUpperCase(),HP.y,54,HP.x);if(!busy)HB.h=b}
+HB.h=null;HB.m=null;if((hk||!busy)&&tt<num('hkDur',3)){const b=hookDraw(hk||'Your hook here',tt,!hk);if(!busy)HB.h=b}
 if($('bar').checked){const q=busy&&clipEnd>capBase?Math.min(1,tt/(clipEnd-capBase)):.35;ctx.fillStyle='#8b7cff';ctx.fillRect(0,H-12,W*q,12)}
 if(mk){ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeText(mk,MP.x,MP.y);ctx.fillText(mk,MP.x,MP.y);if(!busy){const hw=ctx.measureText(mk).width/2;HB.m=[MP.x-hw-12,MP.y-34,MP.x+hw+12,MP.y+12]}}
 if(!busy&&$('safe').checked){ctx.fillStyle='rgba(255,60,60,.25)';ctx.fillRect(0,H*.8,W,H*.2);ctx.fillRect(W*.86,H*.35,W*.14,H*.45)}
@@ -130,28 +154,158 @@ const b=f.sort((p,q)=>q.boundingBox.width-p.boundingBox.width)[0].boundingBox,ta
 setFace(x/v.videoWidth*100,y/v.videoHeight*100,w/v.videoWidth*100,h/v.videoHeight*100);m.textContent='Facecam box set around your face. Drag to adjust.'}catch(e){m.textContent='Auto-find did not work here. Drag a box over your facecam instead.'}});
 $('fq').addEventListener('change',()=>{const q={tl:[0,0],tr:[75,0],bl:[0,70],br:[75,70]}[$('fq').value];if(q)setFace(q[0],q[1],25,30)});
 $('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.classList.remove('hidden');moments=[];$('found').innerHTML='';$('sizeWarn').classList.add('hidden');$('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
-v.onloadedmetadata=()=>{warmAsr();$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw();$('trimBox').classList.remove('hidden');syncTrim();checkSize(f)};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
+v.onloadedmetadata=()=>{warmAsr();$('fqStatus').textContent='Video loaded. Pick a frame where your face is visible, then drag a box around the facecam.';v.currentTime=Math.min(1,v.duration/2);$('start').value=0;$('end').value=v.duration.toFixed(1);$('end').max=$('start').max=v.duration;$('render').disabled=false;resetBoxes();refresh();draw();checkSize(f);initCut(f)};v.onerror=()=>{$('fqStatus').textContent='This browser could not play that video. Try an MP4 (H.264) file.';say('Could not open that video. Try an MP4 (H.264) file.')};$('fqStatus').textContent='Loading video…';v.src=url;v.load()});
 document.querySelector('main').addEventListener('input',e=>{if(busy)return;if(['layout','fs','corner'].includes(e.target.id))resetBoxes();if(e.target.id==='capPos')CP.y=H*num('capPos',72)/100;refresh();draw()});
 $('start').addEventListener('change',()=>{if(!busy&&v.videoWidth)v.currentTime=num('start',0)});
 v.addEventListener('seeked',()=>{if(!busy)draw()});v.addEventListener('loadeddata',()=>{if(!busy)draw()});v.addEventListener('canplay',()=>{if(!busy)draw()});v.addEventListener('timeupdate',()=>{if(!busy)draw()});
 
-let trimStop=0;
+// ---- Lossless MP4/MOV cutter: reads only the file's index, copies bytes by reference ----
+const m4str=(b,p)=>String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);
+function m4box(type,...parts){let n=8;for(const p of parts)n+=p.length;const o=new Uint8Array(n),d=new DataView(o.buffer);d.setUint32(0,n);for(let i=0;i<4;i++)o[4+i]=type.charCodeAt(i);let k=8;for(const p of parts){o.set(p,k);k+=p.length}return o}
+function m4u32(a){const o=new Uint8Array(a.length*4),d=new DataView(o.buffer);for(let i=0;i<a.length;i++)d.setUint32(i*4,a[i]>>>0);return o}
+function m4kids(b,s,e){const out=[],d=new DataView(b.buffer,b.byteOffset,b.byteLength);let p=s;while(p+8<=e){let len=d.getUint32(p),hdr=8;const type=m4str(b,p+4);if(len===1){len=Number(d.getBigUint64(p+8));hdr=16}else if(len===0)len=e-p;if(len<hdr||p+len>e)break;out.push({type,s:p,e:p+len,b:p+hdr});p+=len}return out}
+const m4find=(b,box,type)=>m4kids(b,box.b,box.e).find(k=>k.type===type);
+const m4first=(arr,n,x)=>{let lo=0,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<x)lo=m+1;else hi=m}return lo};
+
+function m4track(b,trak){
+  const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const tkhd=m4find(b,trak,'tkhd'),mdia=m4find(b,trak,'mdia');if(!tkhd||!mdia)return null;
+  const mdhd=m4find(b,mdia,'mdhd'),hdlr=m4find(b,mdia,'hdlr'),minf=m4find(b,mdia,'minf');if(!mdhd||!hdlr||!minf)return null;
+  const stbl=m4find(b,minf,'stbl');if(!stbl)return null;
+  const kind=m4str(b,hdlr.b+8);let ts,dur;
+  if(b[mdhd.b]===1){ts=d.getUint32(mdhd.b+20);dur=Number(d.getBigUint64(mdhd.b+24))}else{ts=d.getUint32(mdhd.b+12);dur=d.getUint32(mdhd.b+16)}
+  const g=t=>m4find(b,stbl,t),stsd=g('stsd'),stts=g('stts'),ctts=g('ctts'),stss=g('stss'),stsc=g('stsc'),stsz=g('stsz'),stco=g('stco'),co64=g('co64');
+  if(g('stz2'))throw new Error('This video uses a compact index this tool cannot read.');
+  if(!stsd||!stts||!stsc||!stsz||!(stco||co64))return null;
+  const n=d.getUint32(stsz.b+8),fixed=d.getUint32(stsz.b+4);if(!n)return null;
+  const sizes=new Uint32Array(n);for(let i=0;i<n;i++)sizes[i]=fixed||d.getUint32(stsz.b+12+i*4);
+  const dts=new Float64Array(n);{let si=0,t=0;const ec=d.getUint32(stts.b+4);for(let e=0;e<ec;e++){const c=d.getUint32(stts.b+8+e*8),dl=d.getUint32(stts.b+12+e*8);for(let k=0;k<c&&si<n;k++){dts[si++]=t;t+=dl}}if(si<n)throw new Error('The video index is damaged.')}
+  let cto=null;if(ctts){cto=new Int32Array(n);const ver=b[ctts.b],ec=d.getUint32(ctts.b+4);let si=0;for(let e=0;e<ec;e++){const c=d.getUint32(ctts.b+8+e*8),o=ver?d.getInt32(ctts.b+12+e*8):d.getUint32(ctts.b+12+e*8);for(let k=0;k<c&&si<n;k++)cto[si++]=o}}
+  let sync=null;if(stss){const ec=d.getUint32(stss.b+4);sync=new Uint32Array(ec);for(let i=0;i<ec;i++)sync[i]=d.getUint32(stss.b+8+i*4)-1}
+  const nc=d.getUint32((stco||co64).b+4),co=new Float64Array(nc);for(let i=0;i<nc;i++)co[i]=stco?d.getUint32(stco.b+8+i*4):Number(d.getBigUint64(co64.b+8+i*8));
+  const sc=d.getUint32(stsc.b+4),off=new Float64Array(n);{let si=0;for(let c=0;c<nc;c++){let k=0;while(k+1<sc&&d.getUint32(stsc.b+8+(k+1)*12)<=c+1)k++;const spc=d.getUint32(stsc.b+8+k*12+4);let o=co[c];for(let j=0;j<spc&&si<n;j++){off[si]=o;o+=sizes[si];si++}}if(si<n)throw new Error('The video index is damaged.')}
+  const pre=new Float64Array(n+1);for(let i=0;i<n;i++)pre[i+1]=pre[i]+sizes[i];
+  let lead=0;{const ed=m4find(b,trak,'edts'),el=ed&&m4find(b,ed,'elst');if(el){const ver=b[el.b],ec=d.getUint32(el.b+4);for(let i=0;i<ec;i++){const p=el.b+8+i*(ver?20:12),mt=ver?Number(d.getBigInt64(p+8)):d.getInt32(p+4);if(mt>=0){lead=mt;break}}}}
+  const keep=[];for(const k of m4kids(b,minf.b,minf.e))if(k.type!=='stbl')keep.push([k.type,b.slice(k.b,k.e)]);
+  return{kind,ts,dur,lead,n,sizes,dts,cto,sync,off,pre,tkhd:b.slice(tkhd.b,tkhd.e),mdhd:b.slice(mdhd.b,mdhd.e),hdlr:b.slice(hdlr.b,hdlr.e),stsd:b.slice(stsd.b,stsd.e),keep}
+}
+
+async function mp4Open(f){
+  if(!f||f.size<32)throw new Error('That file is too small to be a video.');
+  let pos=0,moov=null,ftyp=null;
+  while(pos<f.size){
+    const hb=await f.slice(pos,pos+16).arrayBuffer();if(hb.byteLength<8)break;const h=new DataView(hb),type=m4str(new Uint8Array(hb),4);let len=h.getUint32(0);
+    if(len===1&&hb.byteLength>=16)len=Number(h.getBigUint64(8));else if(len===0)len=f.size-pos;
+    if(len<8)break;
+    if(type==='moof')throw new Error('This is a streaming-style MP4 (fragmented), which this tool cannot cut.');
+    if(type==='moov')moov=[pos,len];if(type==='ftyp')ftyp=[pos,len];
+    pos+=len
+  }
+  if(!moov)throw new Error('This is not a regular MP4 or MOV file, so it cannot be cut here.');
+  if(moov[1]>300*1048576)throw new Error('The video index is too large to read.');
+  const b=new Uint8Array(await f.slice(moov[0],moov[0]+moov[1]).arrayBuffer()),d=new DataView(b.buffer),top={b:d.getUint32(0)===1?16:8,e:b.length,s:0};
+  const mvhd=m4find(b,top,'mvhd');if(!mvhd)throw new Error('The video index is damaged.');
+  const mts=b[mvhd.b]===1?d.getUint32(mvhd.b+20):d.getUint32(mvhd.b+12);
+  const tracks=[];for(const k of m4kids(b,top.b,top.e))if(k.type==='trak'){const t=m4track(b,k);if(t)tracks.push(t)}
+  const v=tracks.find(t=>t.kind==='vide');if(!v)throw new Error('No video track found in this file.');
+  const fb=ftyp?new Uint8Array(await f.slice(ftyp[0]+8,ftyp[0]+ftyp[1]).arrayBuffer()):new Uint8Array([105,115,111,109,0,0,2,0,105,115,111,109,109,112,52,50]);
+  return{f,mts,mvhd:b.slice(mvhd.b,mvhd.e),ftyp:fb,v,a:tracks.filter(t=>t.kind==='soun'),dur:v.dur/v.ts,mvTrackOrder:tracks}
+}
+
+function mp4Range(M,s,e){
+  const V=M.v,dur=V.dur/V.ts;s=Math.max(0,Math.min(s,dur));e=Math.max(s,Math.min(e,dur));
+  let j=m4first(V.dts,V.n,s*V.ts+1e-6)-1;if(j<0)j=0;
+  let i0=j;if(V.sync){const k=m4first(V.sync,V.sync.length,j+1)-1;i0=k>=0?V.sync[k]:V.sync[0]}
+  let i1=m4first(V.dts,V.n,e*V.ts-1e-6);if(i1<=i0)i1=Math.min(V.n,i0+1);
+  const tBase=Math.max(0,(V.dts[i0]+(V.cto?V.cto[i0]:0)-V.lead)/V.ts),tEnd=Math.max(tBase,i1<V.n?V.dts[i1]/V.ts:dur);
+  let bytes=V.pre[i1]-V.pre[i0];const au=M.a.map(A=>{const tb=Math.round(tBase*A.ts+A.lead);let a0=m4first(A.dts,A.n,tb+1)-1;if(a0<0)a0=0;const skip=Math.max(0,tb-A.dts[a0]),a1=Math.max(a0+1,m4first(A.dts,A.n,Math.round(tEnd*A.ts+A.lead)));bytes+=A.pre[Math.min(a1,A.n)]-A.pre[a0];return{A,a0,a1:Math.min(a1,A.n),skip}});
+  return{i0,i1,tBase,tEnd,dur:tEnd-tBase,bytes,au}
+}
+
+function m4patch(p,off,val,big){const c=p.slice(),d=new DataView(c.buffer);if(big)d.setBigUint64(off,BigInt(Math.round(val)));else d.setUint32(off,Math.round(val)>>>0);return c}
+function m4trak(T,x0,x1,chunks,base,mts,isVideo,skip){
+  const d0=T.dts,n=x1-x0,deltas=new Array(n);let mdur=0;
+  for(let j=x0;j<x1;j++){let dl;if(j+1<T.n)dl=d0[j+1]-d0[j];else dl=Math.max(1,T.dur-d0[j]);if(!(dl>0))dl=j>x0?deltas[j-x0-1]:1;deltas[j-x0]=dl;mdur+=dl}
+  const rl=(vals)=>{const o=[];let c=0,pv=null;for(const v of vals){if(c&&v===pv)c++;else{if(c)o.push([c,pv]);c=1;pv=v}}if(c)o.push([c,pv]);return o};
+  const stts=rl(deltas),sttsB=m4box('stts',m4u32([0,stts.length].concat(stts.flat())));
+  let cttsB=[];let minPts=0,presEnd=mdur;
+  if(T.cto){const co=[];let neg=false;for(let j=x0;j<x1;j++){co.push(T.cto[j]);if(T.cto[j]<0)neg=true}
+    const r=rl(co),o=new Uint8Array(8+r.length*8),dv=new DataView(o.buffer);dv.setUint32(0,neg?0x01000000:0);dv.setUint32(4,r.length);r.forEach((e,i)=>{dv.setUint32(8+i*8,e[0]);dv.setInt32(12+i*8,e[1])});cttsB=[m4box('ctts',o)];
+    if(isVideo){let mn=Infinity,mx=0;for(let j=x0;j<x1;j++){const p=(d0[j]-d0[x0])+T.cto[j];if(p<mn)mn=p;if(p+deltas[j-x0]>mx)mx=p+deltas[j-x0]}minPts=Math.max(0,mn===Infinity?0:mn);presEnd=Math.max(mdur,mx)}}
+  let stssB=[];if(T.sync&&isVideo){const l=[];for(let j=x0;j<x1;j++)if(m4first(T.sync,T.sync.length,j)<T.sync.length&&T.sync[m4first(T.sync,T.sync.length,j)]===j)l.push(j-x0+1);if(l.length!==n)stssB=[m4box('stss',m4u32([0,l.length].concat(l)))]}
+  const sizes=new Uint32Array(n);for(let j=0;j<n;j++)sizes[j]=T.sizes[x0+j];const szB=new Uint8Array(12+n*4),szd=new DataView(szB.buffer);szd.setUint32(8,n);for(let j=0;j<n;j++)szd.setUint32(12+j*4,sizes[j]);
+  const stszB=m4box('stsz',szB);
+  // chunks: [{spc,rel}] for this track, in order
+  const sc=[];chunks.forEach((c,i)=>{if(!sc.length||sc[sc.length-1][1]!==c.spc)sc.push([i+1,c.spc,1])});
+  const stscB=m4box('stsc',m4u32([0,sc.length].concat(sc.flat()))),stcoB=m4box('stco',m4u32([0,chunks.length].concat(chunks.map(c=>base+c.rel))));
+  const stbl=m4box('stbl',m4box('stsd',T.stsd),sttsB,...cttsB,...stssB,stscB,stszB,stcoB);
+  const mdhd=m4patch(T.mdhd,T.mdhd[0]===1?24:16,mdur,T.mdhd[0]===1),mdurMovie=mdur/T.ts*mts;
+  const mdia=m4box('mdia',m4box('mdhd',mdhd),m4box('hdlr',T.hdlr),m4box('minf',...T.keep.map(k=>m4box(k[0],k[1])),stbl));
+  const tk=m4patch(T.tkhd,T.tkhd[0]===1?28:20,(presEnd-(isVideo?minPts:(skip||0)))/T.ts*mts,T.tkhd[0]===1);
+  const lead=isVideo?minPts:(skip||0);let edts=[];if(lead>0){const segd=Math.max(1,Math.round((presEnd-lead)/T.ts*mts)),e=new Uint8Array(20),ed=new DataView(e.buffer);ed.setUint32(4,1);ed.setUint32(8,segd);ed.setUint32(12,lead);ed.setUint16(16,1);edts=[m4box('edts',m4box('elst',e))]}
+  return{box:m4box('trak',m4box('tkhd',tk),...edts,mdia),mdurMovie:(presEnd-lead)/T.ts*mts}
+}
+
+async function mp4Cut(M,s,e){
+  const r=mp4Range(M,s,e),sel=[{T:M.v,x0:r.i0,x1:r.i1,v:true},...r.au.map(a=>({T:a.A,x0:a.a0,x1:a.a1,v:false,skip:a.skip}))].filter(q=>q.x1>q.x0);
+  let N=0;sel.forEach(q=>N+=q.x1-q.x0);const tr=new Uint8Array(N),ix=new Uint32Array(N),of=new Float64Array(N);let k=0;
+  sel.forEach((q,qi)=>{for(let j=q.x0;j<q.x1;j++){tr[k]=qi;ix[k]=j;of[k]=q.T.off[j];k++}});
+  const ord=new Uint32Array(N);for(let i=0;i<N;i++)ord[i]=i;ord.sort((a,b)=>of[a]-of[b]);
+  const chunks=sel.map(()=>[]),parts=[];let rel=0,cur=null,last=sel.map(q=>q.x0-1);
+  const flush=()=>{if(!cur)return;chunks[cur.t].push({spc:cur.n,rel:cur.rel});const p=parts[parts.length-1];if(p&&p[1]===cur.s)p[1]=cur.s+cur.bytes;else parts.push([cur.s,cur.s+cur.bytes]);cur=null};
+  for(let i=0;i<N;i++){const o=ord[i],t=tr[o],j=ix[o],sz=sel[t].T.sizes[j];if(j!==last[t]+1)throw new Error('This video is stored in an unusual order and cannot be cut.');last[t]=j;
+    if(cur&&cur.t===t&&of[o]===cur.s+cur.bytes){cur.n++;cur.bytes+=sz}else{flush();cur={t,s:of[o],bytes:sz,n:1,rel}}rel+=sz}
+  flush();const P=rel;
+  const build=base=>{const trs=sel.map((q,qi)=>m4trak(q.T,q.x0,q.x1,chunks[qi],base,M.mts,q.v,q.skip));let md=0;trs.forEach(t=>{if(t.mdurMovie>md)md=t.mdurMovie});
+    const mv=M.mvhd[0]===1?m4patch(M.mvhd,24,md,true):m4patch(M.mvhd,16,md,false);return m4box('moov',m4box('mvhd',mv),...trs.map(t=>t.box))};
+  const ftyp=m4box('ftyp',M.ftyp),L=build(0).length,base=ftyp.length+L+8;
+  if(base+P>4200000000)throw new Error('The piece is over 4 GB. Choose a shorter piece.');
+  const moov=build(base);if(moov.length!==L)throw new Error('Internal size error.');
+  const hdr=m4u32([P+8]);const mh=new Uint8Array(8);mh.set(hdr,0);mh.set([109,100,97,116],4);
+  return{blob:new Blob([ftyp,moov,mh,...parts.map(p=>M.f.slice(p[0],p[1]))],{type:'video/mp4'}),info:r}
+}
+
+
+let trimStop=0,CM=null,cutF=null,origF=null,cutSwap=false,cutBusy=false,cutUrl=null;
+const mbs=b=>b>=1048576*1000?(b/1073741824).toFixed(2)+' GB':Math.round(b/1048576)+' MB';
 function checkSize(f){const mb=f.size/1048576,d=v.duration||0,w=$('sizeWarn');let m='';
-if(mb>1500||d>7200)m=`Very large video (${mb.toFixed(0)} MB, ${fmt(d)}). This is likely to slow down or crash the browser, especially on a phone. Trim it below to the part you need, or cut it down before loading it here.`;
-else if(mb>250||d>1800)m=`Large video (${mb.toFixed(0)} MB, ${fmt(d)}). Above 250 MB or 30 minutes, captions switch to a slower mode and memory use goes up. Trimming it below is recommended.`;
+if(mb>1500||d>7200)m=`Very large video (${mbs(f.size)}, ${fmt(d)}). This is likely to slow down or crash the browser, especially on a phone. Use the cut tool below to take just the part you need (instant, no quality loss), then carry on with that piece.`;
+else if(mb>250||d>1800)m=`Large video (${mbs(f.size)}, ${fmt(d)}). Above 250 MB or 30 minutes, captions switch to a slower mode and memory use goes up. The cut tool below can take out just the part you need.`;
 w.textContent=m;w.classList.toggle('hidden',!m)}
-function syncTrim(){const d=v.duration||0;if(!d)return;const s=Math.max(0,Math.min(d,num('start',0))),e=Math.max(s,Math.min(d,num('end',d))),t=e-s;
-$('ts').max=$('te').max=d;$('ts').value=s;$('te').value=e;$('tsVal').textContent=fmt(s);$('teVal').textContent=fmt(e);
-let m=`Keeping ${fmt(t)} of ${fmt(d)}.`;if(t<10)m+=' Finding moments needs at least 10 seconds.';if(t>1800)m+=' Over 30 minutes: slower captions and a long render. Consider trimming more.';$('trimInfo').textContent=m}
-$('ts').addEventListener('input',()=>{if(!v.duration)return;if(busy){syncTrim();return}const e=num('end',v.duration),s=Math.min(Number($('ts').value),Math.max(0,e-1));$('start').value=s.toFixed(1);syncTrim();v.currentTime=s;refresh()});
-$('te').addEventListener('input',()=>{if(!v.duration)return;if(busy){syncTrim();return}const s=num('start',0),e=Math.min(v.duration,Math.max(Number($('te').value),s+1));$('end').value=e.toFixed(1);syncTrim();v.currentTime=Math.max(0,e-.1);refresh()});
-$('setS').addEventListener('click',()=>{if(busy||!v.duration)return;$('start').value=Math.min(v.currentTime,Math.max(0,num('end',v.duration)-1)).toFixed(1);syncTrim();refresh()});
-$('setE').addEventListener('click',()=>{if(busy||!v.duration)return;$('end').value=Math.min(v.duration,Math.max(v.currentTime,num('start',0)+1)).toFixed(1);syncTrim();refresh()});
-$('playTrim').addEventListener('click',()=>{if(busy||!v.duration)return;trimStop=Math.min(v.duration,num('end',v.duration));v.currentTime=num('start',0);v.play()});
-$('resetTrim').addEventListener('click',()=>{if(busy||!v.duration)return;$('start').value=0;$('end').value=v.duration.toFixed(1);syncTrim();refresh();v.currentTime=0});
-$('start').addEventListener('input',syncTrim);$('end').addEventListener('input',syncTrim);
+const CUTIDS=['cs','ce','setS','setE','fitE','cmax','playCut','resetCut','doCut'];
+const setCutUi=on=>CUTIDS.forEach(i=>$(i).disabled=!on);
+async function initCut(f){CM=null;cutF=f;$('trimBox').classList.remove('hidden');$('cutNote').textContent='Reading the video index…';$('cutInfo').textContent='';setCutUi(false);
+try{const M=await mp4Open(f);if(cutF!==f)return;CM=M;const d=M.dur;$('cs').max=$('ce').max=d;$('cs').value=0;$('ce').value=d;setCutUi(true);
+$('cutNote').textContent='Choose the part you want to keep, then tap Cut. It is lossless and nearly instant: the video is not re-encoded, so quality stays exactly the same. The result replaces the video in this app and you can also save it.';updCut()}
+catch(e){if(cutF!==f)return;CM=null;$('cutNote').textContent=((e&&e.message)||'This file cannot be cut here.')+' You can still use it as it is, or cut it in your phone gallery or a video editor first.';setCutUi(false)}}
+function cutSel(){const d=CM.dur;let s=Math.max(0,Math.min(Number($('cs').value),d-1)),e=Math.max(s+1,Math.min(Number($('ce').value),d));return[s,e]}
+function updCut(){if(!CM)return;const[s,e]=cutSel(),r=mp4Range(CM,s,e);$('csVal').textContent=fmt(s);$('ceVal').textContent=fmt(e);
+let m=`Keeping about ${fmt(r.dur)} · ${mbs(r.bytes)} (the original is ${mbs(cutF.size)})`;
+if(r.tBase<s-.25)m+=`\nThe piece starts at ${fmt(r.tBase)}, the nearest keyframe before your start, so the first frame is clean.`;
+if(r.bytes>250*1048576)m+='\nOver 250 MB: captions will use the slower mode. A smaller piece works best.';
+if(r.dur<10)m+='\nFinding moments needs at least 10 seconds.';$('cutInfo').textContent=m}
+$('cs').addEventListener('input',()=>{if(!CM||busy)return;const s=Math.max(0,Math.min(Number($('cs').value),Number($('ce').value)-1));$('cs').value=s;updCut();v.currentTime=s});
+$('ce').addEventListener('input',()=>{if(!CM||busy)return;const e=Math.min(CM.dur,Math.max(Number($('ce').value),Number($('cs').value)+1));$('ce').value=e;updCut();v.currentTime=Math.max(0,e-.1)});
+$('setS').addEventListener('click',()=>{if(!CM||busy)return;$('cs').value=Math.max(0,Math.min(v.currentTime,Number($('ce').value)-1));updCut()});
+$('setE').addEventListener('click',()=>{if(!CM||busy)return;$('ce').value=Math.min(CM.dur,Math.max(v.currentTime,Number($('cs').value)+1));updCut()});
+$('fitE').addEventListener('click',()=>{if(!CM||busy)return;const target=Math.max(1,num('cmax',200))*1048576,[s]=cutSel();
+if(mp4Range(CM,s,s+1).bytes>target){$('cutInfo').textContent='Even one second from this start is bigger than that size. Raise the max size.';return}
+let lo=s+1,hi=CM.dur;if(mp4Range(CM,s,hi).bytes<=target){$('ce').value=hi}else{for(let k=0;k<30;k++){const m=(lo+hi)/2;if(mp4Range(CM,s,m).bytes<=target)lo=m;else hi=m}$('ce').value=Math.floor(lo*10)/10}
+updCut();$('cutInfo').textContent+=`\nEnd set so the piece fits within ${mbs(target)}.`});
+$('playCut').addEventListener('click',()=>{if(!CM||busy)return;const[s,e]=cutSel();trimStop=e;v.currentTime=s;v.play()});
+$('resetCut').addEventListener('click',()=>{if(!CM||busy)return;$('cs').value=0;$('ce').value=CM.dur;updCut();v.currentTime=0});
 v.addEventListener('timeupdate',()=>{if(trimStop&&!busy&&v.currentTime>=trimStop){v.pause();trimStop=0}});
 v.addEventListener('pause',()=>{if(!busy&&v.currentTime<trimStop-.3)trimStop=0});
+function swapSource(file){const dt=new DataTransfer();dt.items.add(file);$('file').files=dt.files;cutSwap=true;$('file').dispatchEvent(new Event('change',{bubbles:true}))}
+$('file').addEventListener('change',()=>{if(cutSwap){cutSwap=false;return}origF=$('file').files[0]||null;$('cutDone').innerHTML=''});
+$('doCut').addEventListener('click',async()=>{if(!CM||busy||cutBusy)return;cutBusy=true;setCutUi(false);$('cutInfo').textContent='Cutting…';
+try{const[s,e]=cutSel(),{blob,info}=await mp4Cut(CM,s,e),base=(cutF.name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_').slice(0,60),name=`${base}_cut_${Math.round(info.tBase)}s-${Math.round(info.tEnd)}s.mp4`,nf=new File([blob],name,{type:'video/mp4',lastModified:Date.now()});
+if(cutUrl)URL.revokeObjectURL(cutUrl);cutUrl=URL.createObjectURL(nf);const box=$('cutDone');box.innerHTML='';
+const t=document.createElement('div');t.className='status';t.textContent=`Done: ${fmt(info.dur)} · ${mbs(nf.size)}. This piece is now the video used in this app.`;const a=document.createElement('a');a.href=cutUrl;a.download=name;a.textContent='Save this piece to your device';a.style.display='block';a.style.marginTop='8px';a.style.color='var(--teal)';box.append(t,a);
+if(origF&&origF!==nf){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='Go back to the original video';b.onclick=()=>{if(busy)return;box.innerHTML='';swapSource(origF)};box.append(b)}
+try{swapSource(nf)}catch(err){t.textContent='Cut done, but this browser would not load it automatically. Save the piece, then choose it in Step 1.'}}
+catch(err){$('cutInfo').textContent=(err&&err.message)||'The cut failed. Try a different part of the video.'}
+finally{cutBusy=false;if(CM)setCutUi(true)}});
 if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('compat').textContent='This browser cannot export videos. Open this page in Chrome (Android or computer) to render shorts.';$('compat').classList.remove('hidden')}
 const seek=t=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.01)return r();const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=t;setTimeout(r,8000)});
 
@@ -159,8 +313,8 @@ function showMoments(){const f=$('found');f.innerHTML=moments.length?'':'<div cl
 pb.textContent='Preview';x.textContent='✕';pb.className=x.className='mini';pb.onclick=()=>{v.currentTime=m.a;v.play();setTimeout(()=>v.pause(),Math.min(8000,(m.b-m.a)*1000))};x.onclick=()=>{moments.splice(i,1);showMoments()};bw.append(pb,x);row.append(left,bw);f.append(row)})}
 $('addClip').addEventListener('click',()=>{if(!v.duration){say('Choose a stream video in Step 1 first.');return}const a=v.currentTime;moments.push({a,b:Math.min(v.duration,a+rng().L),sc:0,on:true});moments.sort((p,q)=>p.a-q.a);showMoments()});
 const LK=['layout','fs','corner','fx','fy','fw','fh','gx','gy','gz'];
-$('saveL').addEventListener('click',()=>{try{localStorage.setItem('clipperLayout',JSON.stringify({B,cp:CP,hp:HP,mp:MP,face:$('useFace').checked,v:LK.map(k=>$(k).value)}));say('Layout saved on this device.')}catch(e){say('Could not save the layout.')}});
-$('loadL').addEventListener('click',()=>{try{const d=JSON.parse(localStorage.getItem('clipperLayout'));if(!d){say('No saved layout yet.');return}LK.forEach((k,i)=>$(k).value=d.v[i]);$('useFace').checked=d.face;B=d.B;if(d.cp){CP=d.cp;$('capPos').value=Math.round(CP.y/H*100)}if(d.hp)HP=d.hp;if(d.mp)MP=d.mp;refresh();draw();say('Layout loaded.')}catch(e){say('Could not load the layout.')}});
+$('saveL').addEventListener('click',()=>{try{localStorage.setItem('clipperLayout',JSON.stringify({B,cp:CP,hp:HP,mp:MP,hk:HKG(),face:$('useFace').checked,v:LK.map(k=>$(k).value)}));say('Layout saved on this device.')}catch(e){say('Could not save the layout.')}});
+$('loadL').addEventListener('click',()=>{try{const d=JSON.parse(localStorage.getItem('clipperLayout'));if(!d){say('No saved layout yet.');return}LK.forEach((k,i)=>$(k).value=d.v[i]);$('useFace').checked=d.face;B=d.B;if(d.cp){CP=d.cp;$('capPos').value=Math.round(CP.y/H*100)}if(d.hp)HP=d.hp;if(d.mp)MP=d.mp;if(d.hk)HKS(d.hk);hkUi();refresh();draw();say('Layout loaded.')}catch(e){say('Could not load the layout.')}});
 const SW1=['damn','dammit','goddamn','hell','crap','ass','wtf','bloody','piss','pissed'],
 SW2=['fuck','fucking','fucked','fucker','motherfucker','shit','shitty','bullshit','bitch','bastard','asshole','dick','dickhead','cunt','prick','wanker','twat'],
 LW=['sex','sexy','horny','naked','nude','boobs','tits','titties','pussy','cock','balls','cum','porn','dildo','thicc','orgasm','kinky','nsfw'];
