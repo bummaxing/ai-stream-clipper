@@ -63,14 +63,17 @@ video{border:1px solid var(--line)}
 
 <div class="panel" id="stylePanel"><div class="step">STEP 5</div><h2>Style and overlays</h2><label for="hook">Hook title (first 3 seconds)</label><input id="hook" type="text" placeholder="e.g. Wait for it…"><label for="mark">Watermark or handle</label><input id="mark" type="text" placeholder="@yourname"><div class="small" style="margin-top:16px;color:#ffb347;font-weight:700;letter-spacing:.06em">HOOK TITLE STYLE</div><label for="hkPreset">Preset</label><select id="hkPreset"><option value="classic">Classic outline</option><option value="yellow">Yellow warning box</option><option value="neon">Neon pink</option><option value="pill">Clean pill</option><option value="red">Red alert</option><option value="shadow">Soft shadow</option><option value="custom">Custom</option></select><div class="grid"><div><label for="hkFont">Font</label><select id="hkFont"><option value="impact">Impact (tall, condensed)</option><option value="heavy">Heavy sans</option><option value="clean">Clean sans</option><option value="serif">Serif</option><option value="mono">Typewriter</option></select></div><div><label for="hkStyle">Style</label><select id="hkStyle"><option value="outline">Outline</option><option value="box">Solid box</option><option value="pill">Pill per line</option><option value="neon">Neon glow</option><option value="shadow">Drop shadow</option></select></div></div><label for="hkSize">Size: <b id="hkSizeVal">54</b></label><input id="hkSize" type="range" min="32" max="100" value="54"><div class="grid"><div><label for="hkColor">Text colour</label><input id="hkColor" type="color" value="#ffffff"></div><div><label for="hkColor2">Outline / box / glow colour</label><input id="hkColor2" type="color" value="#000000"></div></div><div class="grid"><div><label for="hkDur">Shown for: <b id="hkDurVal">3</b> s</label><input id="hkDur" type="range" min="1" max="8" step="0.5" value="3"></div><div><label for="hkAnim">Animation</label><select id="hkAnim"><option value="pop">Pop in</option><option value="fade">Fade in</option><option value="slide">Slide down</option><option value="none">None</option></select></div></div><label class="chk"><input type="checkbox" id="hkCaps" checked> ALL CAPS</label><div class="small">Drag the hook on the preview to move it. Fonts depend on your device (a similar one is used if missing). A faded sample shows until you type a hook.</div><label for="capStyle">Caption style</label><select id="capStyle"><option value="glow">Bold italic (glow can be switched off below)</option><option value="classic">Classic with highlighted word</option></select><label class="chk"><input type="checkbox" id="capGlowOn" checked> Glow behind captions (bold italic style)</label><div class="grid"><div><label for="capWords">Words at a time</label><select id="capWords"><option>1</option><option>2</option><option>3</option></select></div><div><label for="capGlow">Glow colour</label><input id="capGlow" type="color" value="#d41cff"></div></div><div class="grid"><div><label for="capColor">Caption highlight colour</label><input id="capColor" type="color" value="#ffe14d"></div><div><label for="capPos">Caption height: <b id="capPosVal">85</b>%</label><input id="capPos" type="range" min="8" max="96" value="85"></div></div><label class="chk"><input type="checkbox" id="bar"> Progress bar along the bottom</label><label class="chk"><input type="checkbox" id="safe"> Show TikTok, Reels and Shorts safe zones in the preview</label><label for="tags">Hashtags for the copy-post-text button</label><input id="tags" type="text" value="#shorts #fyp #viral"></div>
 <div class="panel"><div class="step">STEP 6</div><h2>Render all shorts</h2>
-<div class="small warning">Rendering runs in real time (30 min of video takes about 30 min). Keep this tab open and on screen.</div>
-<label for="fmt">File format</label><select id="fmt"><option value="mp4">MP4 if supported (best for TikTok and Instagram)</option><option value="webm">WebM</option></select><label class="chk"><input type="checkbox" id="auto" checked> Download each short as soon as it finishes (saves memory)</label>
+<div class="small warning">Fast export (MP4) renders much quicker than the video length. Real-time mode takes the full length. Keep this tab open and on screen.</div>
+<label for="res">Export size</label><select id="res"><option value="1080">1080 x 1920 (Full HD)</option><option value="720">720 x 1280 (smaller, quicker)</option></select><label for="speed">Export speed</label><select id="speed"><option value="fast">Fast when possible (recommended)</option><option value="real">Real time (most compatible)</option></select>
+<label for="fmt">File format</label><select id="fmt"><option value="mp4">MP4 (best for TikTok and Instagram)</option><option value="webm">WebM (real-time only)</option></select><label class="chk"><input type="checkbox" id="auto" checked> Download each short as soon as it finishes (saves memory)</label>
 <button class="btn" id="render" disabled>Render all shorts</button><button class="btn secondary hidden" id="cancel">Stop</button>
 <div class="status" id="status"></div><div id="list"></div></div>
 <div class="small">Exports MP4 when supported, otherwise WebM. Allow multiple downloads if asked.</div>
 </main>
 <script>
-const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),ctx=pv.getContext('2d'),W=720,H=1280;
+const $=id=>document.getElementById(id),v=$('source'),pv=$('pv'),pctx=pv.getContext('2d'),W=720,H=1280;let ctx=pctx,SRC=v,FT=null,mir=0,exBits=8e6;const exC=document.createElement('canvas'),exX=exC.getContext('2d',{alpha:false}),curT=()=>FT===null?v.currentTime:FT;
+function exOn(w,hh){exC.width=w;exC.height=hh;exX.setTransform(w/W,0,0,hh/H,0,0);ctx=exX;exBits=w>=1080?12e6:8e6}
+function exOff(){ctx=pctx;SRC=v;FT=null}
 const mini=$('mini'),mctx=mini.getContext('2d');let miniOn=false,mQ=0,demoT=-1;
 let url=null,busy=false,cancel=false,B={f:[0,0,W,384],g:[0,384,W,896]},drag=null,GR=null,CP={x:360,y:1088},HP={x:360,y:256},MP={x:W-170,y:64},HB={h:null,m:null},clipEnd=0,moments=[],capG=[],capBase=0,asr=null,bgT=0;
 const num=(id,d)=>{const x=Number($(id).value);return Number.isFinite(x)?x:d};
@@ -82,10 +85,10 @@ if(L==='top')B={f:[0,0,W,fh],g:[0,fh,W,H-fh]};else if(L==='bottom')B={g:[0,0,W,H
 function refresh(){const p=plan(),t=tv(),f=$('useFace').checked;$('lenVal').textContent=num('len',30)+' s';$('fsVal').textContent=num('fs',30);$('gzVal').textContent=num('gz',1).toFixed(1);$('capOffVal').textContent=num('capOff',0).toFixed(2);$('capPosVal').textContent=num('capPos',72);
 $('cornerBox').classList.toggle('hidden',$('layout').value!=='corner');$('fsLabel').textContent=$('layout').value==='corner'?'Facecam width (% of short)':'Facecam height (% of short)';
 $('tvPanel').classList.remove('hidden');$('gameCtl').classList.toggle('hidden',t);$('faceBox').classList.toggle('hidden',!f);
-$('plan').textContent=t?'TV mode: Find moments will scan the range above, using the short length from the slider.':p?`${p.n} shorts of about ${p.seg.toFixed(1)} s each. Estimated render time: ${Math.ceil(p.t/60)} min.`:'Load a video to see the plan.'}
+$('plan').textContent=t?'TV mode: Find moments will scan the range above, using the short length from the slider.':p?`${p.n} shorts of about ${p.seg.toFixed(1)} s each. Up to ${Math.ceil(p.t/60)} min to render (much quicker with fast export).`:'Load a video to see the plan.'}
 
 const bg=document.createElement('canvas');bg.width=105;bg.height=175;const bgc=bg.getContext('2d');bgc.imageSmoothingQuality='high';
-function cover(sx,sy,sw,sh,r,fx,fy,z,c=ctx){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=sw,ch=sh;if(sw/sh>t)cw=sh*t;else ch=sw/t;cw/=z;ch/=z;c.drawImage(v,sx+(sw-cw)*fx,sy+(sh-ch)*fy,cw,ch,dx,dy,dw,dh)}
+function cover(sx,sy,sw,sh,r,fx,fy,z,c=ctx){const[dx,dy,dw,dh]=r,t=dw/dh;let cw=sw,ch=sh;if(sw/sh>t)cw=sh*t;else ch=sw/t;cw/=z;ch/=z;c.drawImage(SRC,sx+(sw-cw)*fx,sy+(sh-ch)*fy,cw,ch,dx,dy,dw,dh)}
 function words(text,y,size,xc=W/2){ctx.font=`900 ${size}px system-ui`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=size/5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const lines=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(ctx.measureText(t).width>650&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);const L=lines.slice(0,2);let mw=0;L.forEach((t,i,a)=>{const yy=y-(a.length-1-i)*size*1.2;ctx.strokeText(t,xc,yy);ctx.fillText(t,xc,yy);mw=Math.max(mw,ctx.measureText(t).width)});return[xc-mw/2-14,y-(L.length-1)*size*1.2-size-6,xc+mw/2+14,y+size*.3+6]}
 function glowDraw(g,t){const f=z=>`italic 900 ${z}px Impact,"Arial Black",system-ui`;if(g.tx===undefined){g.tx=g.w.map(x=>x.t.toUpperCase()).join(' ');let s=112;ctx.font=f(s);while(ctx.measureText(g.tx).width>620&&s>44){s-=6;ctx.font=f(s)}g.sz=s;g.wd=ctx.measureText(g.tx).width}
 const tx=g.tx,size=g.sz,w=g.wd,gc=$('capGlow').value,cx=CP.x,cy=CP.y,R=Math.max(w*.6,size*1.2);
@@ -120,17 +123,17 @@ if(st==='shadow'){ctx.shadowColor=c2;ctx.shadowOffsetX=ctx.shadowOffsetY=size*.0
 if(st==='neon'){ctx.shadowColor=c2;ctx.shadowBlur=size*.6;ctx.lineWidth=size/18;ctx.strokeStyle=c2;ctx.strokeText(t,x,yy);ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowBlur=size*.25}
 ctx.fillStyle=c1;ctx.fillText(t,x,yy);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0});
 ctx.restore();return box}
-function draw(){drawMain();const on=miniOn&&!busy;if(on!==mini.classList.contains('on'))mini.classList.toggle('on',on);if(on)mctx.drawImage(pv,0,0,180,320)}
+function draw(){drawMain();if(busy&&ctx!==pctx&&(mir++&3)===0)pctx.drawImage(exC,0,0,W,H);const on=miniOn&&!busy;if(on!==mini.classList.contains('on'))mini.classList.toggle('on',on);if(on)mctx.drawImage(pv,0,0,180,320)}
 function miniUpd(){const r=pv.getBoundingClientRect(),a=$('layoutPanel').getBoundingClientRect(),z=$('stylePanel').getBoundingClientRect(),H2=innerHeight,on=!!v.videoWidth&&(r.bottom<40||r.top>H2-40)&&a.top<H2*.8&&z.bottom>H2*.2;if(on!==miniOn){miniOn=on;draw()}}
 const miniQ=()=>{if(!mQ)mQ=requestAnimationFrame(()=>{mQ=0;miniUpd()})};
 addEventListener('scroll',miniQ,{passive:true});addEventListener('resize',miniQ);mini.addEventListener('click',()=>pv.scrollIntoView({behavior:'smooth',block:'center'}));
-function drawMain(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=v.videoWidth,vh=v.videoHeight,face=$('useFace').checked&&!tv();ctx.imageSmoothingQuality='high';ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
-if(tv()){const nw=performance.now();if(!busy||nw-bgT>500){bgT=nw;bgc.clearRect(0,0,105,175);bgc.filter='blur(4px)';cover(0,0,vw,vh,[0,0,105,175],.5,.5,1,bgc);bgc.filter='none'}ctx.drawImage(bg,-60,-60,W+120,H+120);const h=W*vh/vw;ctx.drawImage(v,0,(H-h)/2,W,h)}
+function drawMain(){if(!v.videoWidth)return;if(!busy)drawSrc();const vw=SRC===v?v.videoWidth:SRC.displayWidth,vh=SRC===v?v.videoHeight:SRC.displayHeight,face=$('useFace').checked&&!tv();ctx.imageSmoothingQuality='high';ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+if(tv()){const nw=performance.now();if(!busy||(FT!==null?Math.abs(FT-bgT)>.25:nw-bgT>500)){bgT=FT!==null?FT:nw;bgc.clearRect(0,0,105,175);bgc.filter='blur(4px)';cover(0,0,vw,vh,[0,0,105,175],.5,.5,1,bgc);bgc.filter='none'}ctx.drawImage(bg,-60,-60,W+120,H+120);const h=W*vh/vw;ctx.drawImage(SRC,0,(H-h)/2,W,h)}
 else{cover(0,0,vw,vh,face?B.g:[0,0,W,H],num('gx',50)/100,num('gy',50)/100,Math.max(1,num('gz',1)));
 if(face){const cx=Math.min(vw-1,num('fx',0)/100*vw),cy=Math.min(vh-1,num('fy',0)/100*vh),cw=Math.max(1,Math.min(vw-cx,num('fw',30)/100*vw)),ch=Math.max(1,Math.min(vh-cy,num('fh',35)/100*vh));cover(cx,cy,cw,ch,B.f,.5,.5,1);if(B.f[2]<W-1){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(...B.f)}}}
-const t=v.currentTime-capBase-num('capOff',0),gi=capG.findLastIndex(x=>x.s-.05<=t),g=capG[gi];
+const t=curT()-capBase-num('capOff',0),gi=capG.findLastIndex(x=>x.s-.05<=t),g=capG[gi];
 if(capG.length){if(g&&t<Math.min(g.e+.2,capG[gi+1]?capG[gi+1].s-.05:1e9))groupDraw(g,t)}else{const cap=$('caption').value.trim();if(cap)words(cap,CP.y,36,CP.x);else if(!busy&&$('autocap').checked){const n=Math.max(1,Math.min(3,num('capWords',1)));groupDraw({w:[{t:'your',s:0},{t:'captions',s:.5},{t:'here',s:1}].slice(0,n),s:0,e:2},.6)}}
-const tt=busy?v.currentTime-capBase:0,hk=$('hook').value.trim(),mk=$('mark').value.trim();
+const tt=busy?curT()-capBase:0,hk=$('hook').value.trim(),mk=$('mark').value.trim();
 HB.h=null;HB.m=null;if((hk||!busy)&&tt<num('hkDur',3)){const b=hookDraw(hk||'Your hook here',tt,!hk);if(!busy)HB.h=b}
 if($('bar').checked){const q=busy&&clipEnd>capBase?Math.min(1,tt/(clipEnd-capBase)):.35;ctx.fillStyle='#8b7cff';ctx.fillRect(0,H-12,W*q,12)}
 if(mk){ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeText(mk,MP.x,MP.y);ctx.fillText(mk,MP.x,MP.y);if(!busy){const hw=ctx.measureText(mk).width/2;HB.m=[MP.x-hw-12,MP.y-34,MP.x+hw+12,MP.y+12]}}
@@ -283,10 +286,10 @@ const mkUint=(b,d,n)=>{let x=0;for(let i=0;i<n;i++)x=x*256+b[d+i];return x};
 function mkParse(b,hs){const out=[],n=b.length;let p=hs,tc=0;
   while(p<n){const el=mkEl(b,p);if(!el||el.unk||p+el.hs+el.size>n)break;const s=p,d=p+el.hs,e=d+el.size;
     if(el.id===MK.TC)tc=mkUint(b,d,el.size);
-    else if(el.id===MK.SB||el.id===MK.BG){let bd=d,key=false,ok=true;
-      if(el.id===MK.BG){ok=false;let q=d,ref=false;while(q<e){const c=mkEl(b,q);if(!c||c.unk||q+c.hs+c.size>e)break;if(c.id===MK.BLK){bd=q+c.hs;ok=true}else if(c.id===MK.REF)ref=true;q+=c.hs+c.size}key=!ref}
+    else if(el.id===MK.SB||el.id===MK.BG){let bd=d,pe=e,key=false,ok=true;
+      if(el.id===MK.BG){ok=false;let q=d,ref=false;while(q<e){const c=mkEl(b,q);if(!c||c.unk||q+c.hs+c.size>e)break;if(c.id===MK.BLK){bd=q+c.hs;pe=q+c.hs+c.size;ok=true}else if(c.id===MK.REF)ref=true;q+=c.hs+c.size}key=!ref}
       const tv=ok&&mkVint(b,bd,false);
-      if(tv&&bd+tv.l+3<=e){const o=bd+tv.l;if(el.id===MK.SB)key=!!(b[o+2]&0x80);out.push({s,e,o,tr:tv.v,rel:((b[o]<<8)|b[o+1])<<16>>16,key})}}
+      if(tv&&bd+tv.l+3<=pe){const o=bd+tv.l;if(el.id===MK.SB)key=!!(b[o+2]&0x80);out.push({s,e,o,tr:tv.v,rel:((b[o]<<8)|b[o+1])<<16>>16,key,ps:o+3,pe,lace:(b[o+2]>>1)&3})}}
     p=e}
   return{out,tc}}
 
@@ -379,6 +382,136 @@ async function mkvCut(M,s,e){
 const cutOpen=async f=>{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());return h[0]===0x1A&&h[1]===0x45&&h[2]===0xDF&&h[3]===0xA3?mkvOpen(f):mp4Open(f)};
 const cutRange=(M,s,e)=>M.mk?mkvRange(M,s,e):mp4Range(M,s,e);
 
+// ---- Fast export (WebCodecs): decode the source, draw the layout, encode H.264, copy the AAC audio, write an MP4 ----
+const Z=n=>new Uint8Array(n),m4s=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+const m4cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const m4w=(...p)=>{let n=0;p.forEach(q=>n+=q[1]);const o=new Uint8Array(n),d=new DataView(o.buffer);let k=0;p.forEach(([v,l])=>{if(l===1)d.setUint8(k,v);else if(l===2)d.setUint16(k,v);else d.setUint32(k,v>>>0);k+=l});return o};
+const m4at=(b,p)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p);
+const MAT=m4w([0x10000,4],[0,4],[0,4],[0,4],[0x10000,4],[0,4],[0,4],[0,4],[0x40000000,4]);
+const hevcStr=d=>{const ps=d[1]>>6,tier=(d[1]>>5)&1,idc=d[1]&31;let c=((d[2]<<24)|(d[3]<<16)|(d[4]<<8)|d[5])>>>0,r=0;for(let i=0;i<32;i++){r=((r<<1)|(c&1))>>>0;c>>>=1}
+  const cons=Array.from(d.slice(6,12));while(cons.length>1&&!cons[cons.length-1])cons.pop();
+  return 'hvc1.'+(ps?'ABC'[ps-1]:'')+idc+'.'+r.toString(16).toUpperCase()+'.'+(tier?'H':'L')+d[12]+'.'+cons.map(x=>x.toString(16).toUpperCase()).join('.')};
+const avcStr=d=>'avc1.'+[1,2,3].map(i=>d[i].toString(16).padStart(2,'0')).join('');
+// true when the first audio entry of an MP4 sample description is plain AAC
+function aacOk(st){if(m4str(st,12)!=='mp4a'||(st[24]<<8|st[25])!==0)return false;const es=m4kids(st,44,8+m4at(st,8)).find(x=>x.type==='esds');if(!es)return false;
+  let p=es.b+4;const rd=()=>{const tag=st[p++];let len=0,c;do{c=st[p++];len=len*128+(c&127)}while(c&128);return[tag,len]};
+  let[t]=rd();if(t===3){p+=3;[t]=rd()}return t===4&&st[p]===0x40}
+// stsd for AAC built from an AudioSpecificConfig (used for MKV sources)
+function aacStsd(ch,rate,asc){const dcd=m4cat([m4w([4,1],[13+2+asc.length,1],[0x40,1],[0x15,1],[0,2],[0,1],[0,4],[0,4],[5,1],[asc.length,1]),asc]),es=m4cat([m4w([3,1],[3+dcd.length+3,1],[0,2],[0,1]),dcd,Uint8Array.of(6,1,2)]);
+  const ent=m4box('mp4a',m4cat([Z(6),m4w([1,2]),Z(8),m4w([ch,2],[16,2],[0,2],[0,2],[Math.round(rate)*65536,4]),m4box('esds',m4cat([Z(4),es]))]));
+  return m4cat([m4w([0,4],[1,4]),ent])}
+// one MP4 track from a plain list of samples
+function m4gtrak(o){
+  const n=o.sizes.length,rl=a=>{const r=[];let c=0,pv=null;for(const x of a){if(c&&x===pv)c++;else{if(c)r.push([c,pv]);c=1;pv=x}}if(c)r.push([c,pv]);return r};
+  const dl=[];for(let i=0;i<n;i++)dl.push(i+1<n?o.dts[i+1]-o.dts[i]:o.lastDur);
+  const sr=rl(dl),stts=m4box('stts',m4u32([0,sr.length].concat(sr.flat()))),stss=o.key?[m4box('stss',m4u32([0,o.key.length].concat(o.key.map(i=>i+1))))]:[];
+  const sc=[];o.runs.forEach((c,i)=>{if(!sc.length||sc[sc.length-1][1]!==c.spc)sc.push([i+1,c.spc,1])});
+  const stsc=m4box('stsc',m4u32([0,sc.length].concat(sc.flat()))),stco=m4box('stco',m4u32([0,o.runs.length].concat(o.runs.map(c=>o.base+c.rel))));
+  const szb=new Uint8Array(12+n*4),sd=new DataView(szb.buffer);sd.setUint32(8,n);for(let i=0;i<n;i++)sd.setUint32(12+i*4,o.sizes[i]);
+  const stbl=m4box('stbl',m4box('stsd',o.stsd),stts,...stss,stsc,m4box('stsz',szb),stco);
+  const mdur=dl.reduce((x,y)=>x+y,0),movDur=Math.round((mdur-(o.skip||0))/o.ts*o.mts);
+  const mdhd=m4box('mdhd',m4w([0,4],[0,4],[0,4],[o.ts,4],[mdur,4],[0x55c40000,4]));
+  const hd=m4box('hdlr',m4cat([m4w([0,4],[0,4]),m4s(o.video?'vide':'soun'),Z(12),m4s(o.video?'VideoHandler\0':'SoundHandler\0')]));
+  const minf=m4box('minf',o.video?m4box('vmhd',m4w([1,4],[0,2],[0,2],[0,2],[0,2])):m4box('smhd',m4w([0,4],[0,4])),m4box('dinf',m4box('dref',m4cat([m4w([0,4],[1,4]),m4box('url ',m4w([1,4]))]))),stbl);
+  const tk=m4box('tkhd',m4cat([m4w([3,4],[0,4],[0,4],[o.id,4],[0,4],[movDur,4]),Z(8),m4w([0,2],[0,2],[o.video?0:0x0100,2],[0,2]),MAT,m4w([o.video?o.w*65536:0,4],[o.video?o.h*65536:0,4])]));
+  const edts=o.skip>0?[m4box('edts',m4box('elst',m4w([0,4],[1,4],[movDur,4],[o.skip,4],[1,2],[0,2])))]:[];
+  return{box:m4box('trak',tk,...edts,m4box('mdia',mdhd,hd,minf)),movDur}
+}
+// V: {w,h,desc,outs:[{d,ts(us),key}],lastUs}  A: null or {ts,stsd,sizes,dts,lastDur,skip,runs:[{spc,len,blob}]}
+function muxMp4(V,A){
+  const mts=1000,n=V.outs.length,vs=V.outs.map(o=>o.d.length),vd=V.outs.map(o=>Math.round(o.ts*0.09)),vl=Math.max(1,Math.round(V.lastUs*0.09));
+  for(let i=1;i<n;i++)if(!(vd[i]>vd[i-1]))throw new Error('the encoder returned frames out of order');
+  const key=[];V.outs.forEach((o,i)=>{if(o.key)key.push(i)});
+  const vst=m4cat([m4w([0,4],[1,4]),m4box('avc1',m4cat([Z(6),m4w([1,2]),Z(16),m4w([V.w,2],[V.h,2],[0x480000,4],[0x480000,4],[0,4],[1,2]),Z(32),m4w([0x18,2],[0xffff,2]),m4box('avcC',V.desc)]))]);
+  const vBytes=vs.reduce((x,y)=>x+y,0),aBytes=A?A.runs.reduce((x,r)=>x+r.len,0):0;
+  const build=base=>{const vt=m4gtrak({id:1,video:true,ts:90000,stsd:vst,sizes:vs,dts:vd,lastDur:vl,key,runs:[{spc:n,rel:0}],base,mts,w:V.w,h:V.h,skip:0});let at=null;
+    if(A){let rel=vBytes;const runs=A.runs.map(r=>{const q={spc:r.spc,rel};rel+=r.len;return q});at=m4gtrak({id:2,video:false,ts:A.ts,stsd:A.stsd,sizes:A.sizes,dts:A.dts,lastDur:A.lastDur,key:null,runs,base,mts,skip:A.skip})}
+    const dur=Math.max(vt.movDur,at?at.movDur:0),mvhd=m4box('mvhd',m4cat([m4w([0,4],[0,4],[0,4],[mts,4],[dur,4],[0x10000,4],[0x100,2],[0,2]),Z(8),MAT,Z(24),m4w([3,4])]));
+    return m4box('moov',mvhd,vt.box,...(at?[at.box]:[]))};
+  const ftyp=m4box('ftyp',m4cat([m4s('isom'),m4w([512,4]),m4s('isomiso2avc1mp41')])),L=build(0).length,base=ftyp.length+L+8,moov=build(base);
+  if(moov.length!==L)throw new Error('internal size error');
+  const parts=[ftyp,moov,m4w([vBytes+aBytes+8,4]),m4s('mdat')];V.outs.forEach(o=>parts.push(o.d));if(A)A.runs.forEach(r=>parts.push(r.blob));
+  return new Blob(parts,{type:'video/mp4'})
+}
+
+// ---- sources: both return {codec,desc,w,h,plan(a,b)->{vs:[{pts,key,data}],audio(T0,tEnd)}} ----
+function fastMp4(M){
+  const V=M.v,st=V.stsd,type=m4str(st,12),dv=new DataView(V.tkhd.buffer,V.tkhd.byteOffset,V.tkhd.byteLength),mo=V.tkhd[0]===1?52:40;
+  if(dv.getInt32(mo+4)!==0||dv.getInt32(mo+12)!==0)throw new Error('this video is rotated');
+  const ek=m4kids(st,94,8+m4at(st,8));let codec,desc;
+  if(type==='avc1'||type==='avc3'){const c=ek.find(x=>x.type==='avcC');if(!c)throw new Error('missing H.264 settings');desc=st.slice(c.b,c.e);codec=avcStr(desc)}
+  else if(type==='hvc1'||type==='hev1'){const c=ek.find(x=>x.type==='hvcC');if(!c)throw new Error('missing HEVC settings');desc=st.slice(c.b,c.e);codec=hevcStr(desc)}
+  else throw new Error('the video codec ('+type.trim()+') is not supported by fast export');
+  if(M.a.length&&!aacOk(M.a[0].stsd))throw new Error('the audio is not AAC');
+  const w=new DataView(st.buffer,st.byteOffset,st.byteLength).getUint16(40),h=new DataView(st.buffer,st.byteOffset,st.byteLength).getUint16(42);
+  return{codec,desc,w,h,async plan(a,b){
+    const ts=V.ts,lead=V.lead;let k=m4first(V.dts,V.n,a*ts+lead+1e-6)-1;if(k<0)k=0;let i0=k;
+    if(V.sync){const j=m4first(V.sync,V.sync.length,k+1)-1;i0=j>=0?V.sync[j]:V.sync[0]}
+    const i1=Math.min(V.n,Math.max(i0+1,m4first(V.dts,V.n,(b+.4)*ts+lead))),vs=[];
+    for(let i=i0;i<i1;i++){const key=V.sync?(()=>{const j=m4first(V.sync,V.sync.length,i);return j<V.sync.length&&V.sync[j]===i})():true,off=V.off[i],sz=V.sizes[i];
+      vs.push({pts:(V.dts[i]+(V.cto?V.cto[i]:0)-lead)/ts,key,data:()=>M.f.slice(off,off+sz).arrayBuffer()})}
+    return{vs,audio(T0,tEnd){const A=M.a[0];if(!A)return null;const tb=Math.round(T0*A.ts+A.lead);let a0=m4first(A.dts,A.n,tb+1)-1;if(a0<0)a0=0;
+      const skip=Math.max(0,tb-A.dts[a0]),a1=Math.min(A.n,Math.max(a0+1,m4first(A.dts,A.n,Math.round(tEnd*A.ts+A.lead)))),runs=[];
+      for(let i=a0;i<a1;){let j=i,len=A.sizes[i];while(j+1<a1&&A.off[j+1]===A.off[j]+A.sizes[j]){j++;len+=A.sizes[j]}runs.push({spc:j-i+1,len,blob:M.f.slice(A.off[i],A.off[i]+len)});i=j+1}
+      const dts=[];for(let q=a0;q<a1;q++)dts.push(A.dts[q]-A.dts[a0]);const last=(a1<A.n?A.dts[a1]:A.dur)-A.dts[a1-1];
+      return{ts:A.ts,stsd:A.stsd,sizes:Array.from(A.sizes.subarray(a0,a1)),dts,lastDur:last>0?last:1024,skip,runs}}}}}
+}
+function mkTracks(t){const out=[];let p=0;while(p<t.length){const x=mkEl(t,p);if(!x||x.unk)break;const e2=p+x.hs+x.size;
+  if(x.id===0xAE){const r={};let q=p+x.hs;while(q<e2){const y=mkEl(t,q);if(!y||y.unk)break;const d=q+y.hs,n=y.size,dvw=(o,l)=>new DataView(t.buffer,t.byteOffset+o,l);
+    if(y.id===0xD7)r.num=mkUint(t,d,n);else if(y.id===0x83)r.type=mkUint(t,d,n);else if(y.id===0x86)r.codec=String.fromCharCode(...t.subarray(d,d+n));else if(y.id===0x63A2)r.priv=t.slice(d,d+n);else if(y.id===0x6D80)r.enc=true;
+    else if(y.id===0xE0||y.id===0xE1){let z=d;const ze=d+n;while(z<ze){const w=mkEl(t,z);if(!w||w.unk)break;const wd=z+w.hs;
+      if(w.id===0xB0)r.w=mkUint(t,wd,w.size);else if(w.id===0xBA)r.h=mkUint(t,wd,w.size);else if(w.id===0x9F)r.ch=mkUint(t,wd,w.size);else if(w.id===0xB5)r.rate=w.size===8?dvw(wd,8).getFloat64(0):dvw(wd,4).getFloat32(0);z=wd+w.size}}
+    q=d+n}out.push(r)}p=e2}return out}
+function fastMkv(M){
+  const T=mkTracks(M.trk),vt=T.find(t=>t.num===M.vt),at=T.find(t=>t.type===2),c=vt.codec||'';let codec,desc;
+  if(vt.enc||(at&&at.enc))throw new Error('this MKV uses compressed tracks');
+  if(c==='V_MPEG4/ISO/AVC'&&vt.priv){desc=vt.priv;codec=avcStr(desc)}else if(c==='V_MPEGH/ISO/HEVC'&&vt.priv){desc=vt.priv;codec=hevcStr(desc)}
+  else if(c==='V_VP9')codec='vp09.00.10.08';else if(c==='V_VP8')codec='vp8';else throw new Error('the video codec ('+c+') is not supported by fast export');
+  if(at&&!(/^A_AAC/.test(at.codec||'')&&at.priv&&at.rate))throw new Error('the audio is not AAC');
+  return{codec,desc,w:vt.w,h:vt.h,async plan(a,b){
+    const C=M.cl,tk=M.tick,f=M.f,rd=async(x,y)=>new Uint8Array(await f.slice(x,y).arrayBuffer()),aT=a/tk;let ci=mkCl(C,aT),st=null;
+    for(let g=0;g<24&&ci>=0;g++,ci--){const bf=await rd(C[ci].s,C[ci].e),P=mkParse(bf,C[ci].hs);let k=-1;
+      P.out.forEach((x,i)=>{if(x.tr===M.vt&&x.key&&P.tc+x.rel<=aT)k=i});if(k<0&&ci===0)k=P.out.findIndex(x=>x.tr===M.vt&&x.key);
+      if(k>=0){st={ci,bf,P,k};break}}
+    if(!st)throw new Error('no keyframe found');
+    const cj=Math.max(st.ci,mkCl(C,(b+1)/tk)),vs=[],au=[];
+    for(let i=st.ci;i<=cj;i++){const bf=i===st.ci?st.bf:await rd(C[i].s,C[i].e),P=i===st.ci?st.P:mkParse(bf,C[i].hs);
+      P.out.forEach((x,j)=>{const t=(P.tc+x.rel)*tk;
+        if(x.tr===M.vt){if(i===st.ci&&j<st.k)return;if(t<=b+1)vs.push({pts:t,key:x.key,data:bf.subarray(x.ps,x.pe)})}
+        else if(at&&x.tr===at.num){if(x.lace)throw new Error('the audio uses lacing');au.push({pts:t,data:bf.subarray(x.ps,x.pe)})}})}
+    return{vs,audio(T0,tEnd){if(!at)return null;let k0=0;au.forEach((x,i)=>{if(x.pts<=T0+1e-6)k0=i});const sel=au.slice(k0).filter(x=>x.pts<tEnd),rate=Math.round(at.rate);if(!sel.length)return null;
+      const buf=m4cat(sel.map(x=>x.data));return{ts:rate,stsd:aacStsd(at.ch||2,rate,at.priv),sizes:sel.map(x=>x.data.length),dts:sel.map((x,i)=>i*1024),lastDur:1024,skip:Math.max(0,Math.round((T0-sel[0].pts)*rate)),runs:[{spc:sel.length,len:buf.length,blob:buf}]}}}}}
+}
+
+const qWait=(...o)=>new Promise(r=>{let done=false;const t=setTimeout(f,50);function f(){if(done)return;done=true;o.forEach(x=>x.removeEventListener('dequeue',f));clearTimeout(t);r()}o.forEach(x=>x.addEventListener('dequeue',f))});
+async function fastClip(a,b,S,OW,OH,prog){
+  if(!(window.VideoDecoder&&window.VideoEncoder&&window.EncodedVideoChunk&&window.VideoFrame))throw new Error('this browser has no WebCodecs');
+  const P=await S.plan(a,b),dcfg={codec:S.codec};if(S.desc)dcfg.description=S.desc;
+  if(!(await VideoDecoder.isConfigSupported(dcfg)).supported)throw new Error('this browser cannot decode '+S.codec);
+  const inr=P.vs.filter(x=>x.pts>=a-1e-4&&x.pts<b-1e-4);if(inr.length<2)throw new Error('too few frames in that range');
+  const ps=inr.map(x=>x.pts),fps=Math.min(60,Math.max(10,Math.round((inr.length-1)/Math.max(.01,Math.max(...ps)-Math.min(...ps))))),bit=Math.round((OW>=1080?12e6:8e6)*(fps>40?1.5:1));
+  let ecfg=null;for(const cd of['avc1.640033','avc1.4d0033','avc1.420033']){const c={codec:cd,width:OW,height:OH,bitrate:bit,framerate:fps,latencyMode:'quality',avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported){ecfg=c;break}}catch(e){}}
+  if(!ecfg)throw new Error('this browser cannot encode H.264');
+  const outs=[],kf=fps*2;let desc=null,err=null,T0=null,nIn=0;
+  const enc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);outs.push({d,ts:c.timestamp,key:c.type==='key'});const dd=m&&m.decoderConfig&&m.decoderConfig.description;
+    if(dd&&!desc)desc=new Uint8Array(dd instanceof ArrayBuffer?dd.slice(0):dd.buffer.slice(dd.byteOffset,dd.byteOffset+dd.byteLength))},error:e=>{err=e}});
+  const dec=new VideoDecoder({output:fr=>{try{const t=fr.timestamp/1e6;if(err||cancel||t<a-1e-4||t>=b-1e-4)return;if(T0===null)T0=t;FT=t;SRC=fr;draw();
+    const vf=new VideoFrame(exC,{timestamp:Math.round((t-T0)*1e6)});enc.encode(vf,{keyFrame:nIn%kf===0});vf.close();nIn++;if(prog&&nIn%8===0)prog(Math.min(1,nIn/inr.length))}catch(e){err=e}finally{fr.close()}},error:e=>{err=e}});
+  try{
+    enc.configure(ecfg);dec.configure(dcfg);
+    for(const s of P.vs){if(cancel||err)break;while((dec.decodeQueueSize>8||enc.encodeQueueSize>8)&&!err&&!cancel)await qWait(dec,enc);
+      const data=s.data instanceof Uint8Array?s.data:new Uint8Array(await s.data());dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(s.pts*1e6),data}))}
+    if(!cancel&&!err)await dec.flush();if(!cancel&&!err)await enc.flush()
+  }catch(e){err=err||e}
+  finally{SRC=v;FT=null;try{dec.close()}catch(e){}try{enc.close()}catch(e){}}
+  if(cancel)return null;if(err)throw err;if(!nIn||!outs.length)throw new Error('no frames were decoded');if(!desc)throw new Error('the encoder gave no H.264 settings');
+  const lastUs=outs.length>1?outs[outs.length-1].ts-outs[outs.length-2].ts:1e6/fps,tEnd=T0+(outs[outs.length-1].ts+lastUs)/1e6;
+  return muxMp4({w:OW,h:OH,desc,outs,lastUs},P.audio(T0,tEnd))
+}
+let fastP=null,fastKey='';
+function fastOpenCached(){const f=$('file').files[0],key=f.name+'|'+f.size+'|'+f.lastModified;if(fastKey===key&&fastP)return fastP;fastKey=key;
+  return fastP=(async()=>{const M=(CM&&cutF===f)?CM:await cutOpen(f);return M.mk?fastMkv(M):fastMp4(M)})().catch(e=>{fastP=null;throw e})}
+
 
 let CM=null,cutF=null,origF=null,cutSwap=false,cutBusy=false,cutUrl=null;
 const mbs=b=>b>=1048576*1000?(b/1073741824).toFixed(2)+' GB':Math.round(b/1048576)+' MB';
@@ -467,8 +600,8 @@ const w=pre||await transcribe(a,b);if(cancel)return[];const g=[];
 w.forEach((x,i)=>{x.e=Math.max(x.e,x.s+.15);if(w[i+1])x.e=Math.min(x.e,Math.max(w[i+1].s,x.s+.15))});
 let cur=[];w.forEach((x,i)=>{cur.push(x);const nx=w[i+1];if(cur.length>=num('capWords',1)||!nx||nx.s-x.e>.4||/[.?!,]$/.test(x.t)){g.push({w:cur,s:cur[0].s,e:x.e});cur=[]}});return g}
 
-async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=pv.captureStream(60);const G=await graph();G.mon.gain.value=1;G.dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+async function recordClip(a,b,mime){v.pause();await seek(a);draw();const stream=exC.captureStream(60);const G=await graph();G.mon.gain.value=1;G.dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:exBits}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}));rec.onerror=()=>rej(new Error('Recording failed.'))});
 rec.start(1000);await v.play();const stop=()=>cancel||v.currentTime>=b-.03||v.ended,fin=()=>{v.pause();rec.stop()};if(v.requestVideoFrameCallback){const vt=()=>{if(stop())return fin();draw();v.requestVideoFrameCallback(vt)};v.requestVideoFrameCallback(vt)}else{const tick=()=>{if(stop())return fin();draw();requestAnimationFrame(tick)};tick()}return done}
 function addItem(name,blob,sec,txt=''){const u=URL.createObjectURL(blob),row=document.createElement('div');row.className='item';const a=document.createElement('a');a.href=u;a.download=name;a.textContent=name;const m=document.createElement('span');m.textContent=`${sec.toFixed(0)} s · ${(blob.size/1048576).toFixed(1)} MB`;const cb=document.createElement('button');cb.className='mini';cb.textContent='Copy post text';cb.onclick=()=>navigator.clipboard?.writeText((txt?txt.slice(0,110).replace(/\s+\S*$/,'')+'… ':'')+$('tags').value);row.append(a,m,cb);$('list').append(row);
@@ -479,18 +612,26 @@ $('cancel').addEventListener('click',()=>{cancel=true;say('Stopping…')});
 $('render').addEventListener('click',async()=>{if(busy)return;let segs;
 if(tv()||$('useList').checked){segs=moments.filter(m=>m.on);if(!segs.length){say('Find or add highlights first, and leave at least one ticked.');return}}
 else{const p=plan();if(!p){say('Choose an end time after the start time.');return}segs=Array.from({length:p.n},(_,i)=>({a:p.s+i*p.seg,b:p.s+(i+1)*p.seg}))}
-if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){say('This browser does not support in-browser video export. Try Chrome.');return}
-const mime=($('fmt').value==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:[]).concat(['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).find(m=>MediaRecorder.isTypeSupported(m));if(!mime){say('Video recording is not supported in this browser.');return}const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+const canFast=!!(window.VideoEncoder&&window.VideoDecoder&&window.EncodedVideoChunk&&window.VideoFrame),canReal=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+if(!canFast&&!canReal){say('This browser does not support in-browser video export. Try Chrome.');return}
+let wantFast=canFast&&$('speed').value==='fast'&&$('fmt').value==='mp4';
+const mime=canReal?($('fmt').value==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:[]).concat(['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']).find(m=>MediaRecorder.isTypeSupported(m)):null;
+if(!mime&&!wantFast){say('Video recording is not supported in this browser.');return}
+const OW=$('res').value==='720'?720:1080,OH=OW*16/9;
 busy=true;cancel=false;$('render').disabled=true;$('cancel').classList.remove('hidden');$('list').innerHTML='';
 let lock;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
-const base=($('file').files[0].name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_');let done=0;
+const base=($('file').files[0].name.replace(/\.[^.]+$/,'')||'video').replace(/[^\w-]+/g,'_');let done=0,note='';
+exOn(OW,OH);
 try{if($('autocap').checked){say('Preparing audio for captions…');await decodePcm()}
-for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],name=`${base}_short_${String(i+1).padStart(3,'0')}.${ext}`;capG=[];capBase=a;clipEnd=b;
-if($('autocap').checked){say(`Short ${i+1} of ${segs.length}: listening and writing captions…`);capG=await captions(a,b,segs[i].w);if(cancel)break}
-say(`Rendering short ${i+1} of ${segs.length}…\nKeep this tab open.`);const txt=capG.map(g=>g.w.map(x=>x.t).join(' ')).join(' '),blob=await recordClip(a,b,mime);capG=[];if(cancel)break;addItem(name,blob,b-a,txt);done++}
-say(cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)}
+for(let i=0;i<segs.length&&!cancel;i++){const{a,b}=segs[i],tag=`Short ${i+1} of ${segs.length}`;capG=[];capBase=a;clipEnd=b;
+if($('autocap').checked){say(`${tag}: listening and writing captions…`);capG=await captions(a,b,segs[i].w);if(cancel)break}
+const txt=capG.map(g=>g.w.map(x=>x.t).join(' ')).join(' ');let blob=null,ext='mp4';
+if(wantFast){say(`${tag}: exporting…`);try{blob=await fastClip(a,b,await fastOpenCached(),OW,OH,p=>say(`${tag}: exporting… ${Math.round(p*100)}%`));if(cancel)break}catch(e){if(cancel)break;wantFast=false;blob=null;note=`\nFast export was not used (${(e&&e.message)||'unknown reason'}), so real-time mode ran instead.`}}
+if(!blob){if(!mime)throw new Error('this browser cannot record video.'+note);say(`Rendering ${tag.toLowerCase()}…\nKeep this tab open.${note}`);blob=await recordClip(a,b,mime);ext=mime.startsWith('video/mp4')?'mp4':'webm'}
+capG=[];if(cancel)break;addItem(`${base}_short_${String(i+1).padStart(3,'0')}.${ext}`,blob,b-a,txt);done++}
+say((cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done} shorts exported.`)+note)}
 catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
-finally{capG=[];pcmP=null;pcmKey='';busy=false;v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
+finally{capG=[];pcmP=null;pcmKey='';busy=false;exOff();v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 refresh();
