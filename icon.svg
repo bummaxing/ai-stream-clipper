@@ -1,21 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Clippy app icon</title>
+  <desc id="desc">A glowing purple play button with white scissors on a dark rounded-square background.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a1245"/><stop offset="1" stop-color="#14061f"/>
+      <stop offset="0" stop-color="#090812"/>
+      <stop offset="1" stop-color="#21105a"/>
     </linearGradient>
-    <linearGradient id="hot" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff2d7d"/><stop offset="1" stop-color="#ff9440"/>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a98cff"/>
+      <stop offset=".52" stop-color="#6938f5"/>
+      <stop offset="1" stop-color="#3511a8"/>
     </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="13" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+      <feOffset dy="7" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <rect x="20" y="20" width="472" height="472" rx="100" fill="none" stroke="#53347c" stroke-width="6"/>
-  <circle cx="256" cy="256" r="168" fill="url(#hot)" opacity="0.16"/>
-  <g fill="none" stroke="url(#hot)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="168" cy="168" r="46"/>
-    <circle cx="168" cy="344" r="46"/>
-    <path d="M204 204 368 368"/>
-    <path d="M368 144 204 308"/>
+
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bg)"/>
+  <rect x="13" y="13" width="486" height="486" rx="111" fill="none" stroke="#5830c8" stroke-opacity=".28" stroke-width="2"/>
+
+  <!-- Play-button mark -->
+  <path d="M190 94
+           C158 76 119 99 119 137
+           V375
+           C119 413 158 436 190 418
+           L400 299
+           C433 280 433 232 400 213
+           Z"
+        fill="#6c3cf3" opacity=".34" filter="url(#glow)"/>
+  <path d="M190 94
+           C158 76 119 99 119 137
+           V375
+           C119 413 158 436 190 418
+           L400 299
+           C433 280 433 232 400 213
+           Z"
+        fill="url(#play)" stroke="#b9a2ff" stroke-opacity=".8" stroke-width="7" filter="url(#shadow)"/>
+
+  <!-- Scissors, deliberately simplified for clarity at app-icon size -->
+  <g fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M239 254 L355 176"/>
+    <path d="M239 254 L354 334"/>
+    <circle cx="380" cy="157" r="35"/>
+    <circle cx="380" cy="353" r="35"/>
   </g>
-  <rect x="330" y="330" width="76" height="76" rx="20" fill="#19e3c2"/>
-  <path d="M352 368l14 14 26-30" fill="none" stroke="#14061f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="239" cy="254" r="13" fill="#e9e2ff"/>
+  <path d="M380 122 A35 35 0 0 1 415 157" fill="none" stroke="#d8ccff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M380 318 A35 35 0 0 1 415 353" fill="none" stroke="#d8ccff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
 </svg>
