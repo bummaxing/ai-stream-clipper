@@ -1,13 +1,14 @@
 {
-  "name": "Clippy",
+  "name": "Clippy — Turn long videos into shorts",
   "short_name": "Clippy",
-  "description": "Turn long videos into shorts.",
+  "description": "Clip streams, shows and podcasts into 9:16 shorts — entirely on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#12041f",
-  "theme_color": "#12041f",
+  "orientation": "portrait",
+  "background_color": "#0d0517",
+  "theme_color": "#14061f",
   "icons": [
-    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
