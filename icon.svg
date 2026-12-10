@@ -87,46 +87,61 @@
   <path d="M188 60 C174 62 167 76 167 98 L167 339 C167 358 175 371 190 377"
         fill="none" stroke="#8e5aff" stroke-opacity=".32" stroke-width="2"/>
 
-  <!-- Scissor blades: upper blade -->
-  <path d="M276 240
-           L214 179
-           C202 167 193 157 187 149
-           C181 140 181 132 187 127
-           C193 121 203 123 213 131
-           C230 144 250 167 274 196
-           L299 225
-           C292 229 283 235 276 240Z"
-        fill="url(#blade)"/>
+  <!-- Scissors: two distinct blades, shanks and finger loops -->
+  <!-- Upper blade, with a tapered point and a broad heel at the pivot -->
+  <path d="M276 242
+           C254 220 229 193 207 166
+           C196 153 187 140 183 131
+           C180 124 184 119 191 121
+           C202 124 216 138 230 153
+           C252 178 274 207 291 228
+           Z"
+        fill="#6f42c8" opacity=".48" transform="translate(0 4)"/>
+  <path d="M276 242
+           C254 220 229 193 207 166
+           C196 153 187 140 183 131
+           C180 124 184 119 191 121
+           C202 124 216 138 230 153
+           C252 178 274 207 291 228
+           C287 233 281 238 276 242Z"
+        fill="url(#blade)" stroke="#d8caff" stroke-width="2" stroke-linejoin="round"/>
   <!-- Lower blade -->
-  <path d="M276 246
-           C251 265 219 291 194 307
-           C181 315 171 316 165 310
-           C158 303 163 292 174 281
-           C194 261 231 237 266 218
-           L286 231Z"
-        fill="url(#blade)"/>
-  <!-- Subtle blade edge glints -->
-  <path d="M189 130 Q204 136 225 160" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M169 305 Q183 299 202 284" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+  <path d="M276 242
+           C247 253 218 272 193 292
+           C180 303 169 312 160 314
+           C153 316 149 311 153 304
+           C159 293 175 279 191 267
+           C219 246 249 227 273 216
+           C276 224 277 234 276 242Z"
+        fill="url(#blade)" stroke="#d8caff" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Polished cutting edges -->
+  <path d="M187 127 Q205 140 224 162" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M157 307 Q176 290 198 274" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>
 
-  <!-- Scissor handle arms -->
-  <path d="M276 239 L327 203" fill="none" stroke="url(#blade)" stroke-width="22" stroke-linecap="round"/>
-  <path d="M277 244 L333 301" fill="none" stroke="url(#blade)" stroke-width="22" stroke-linecap="round"/>
-  <path d="M276 239 L327 203" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M277 244 L333 301" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Upper shank and handle -->
+  <path d="M276 242 L326 204" fill="none" stroke="#8c65d8" stroke-width="19" stroke-linecap="round" opacity=".45" transform="translate(0 3)"/>
+  <path d="M276 242 L326 204" fill="none" stroke="url(#blade)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M281 237 L326 204" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2" stroke-linecap="round"/>
+  <!-- Lower shank and handle -->
+  <path d="M276 242 L333 301" fill="none" stroke="#8c65d8" stroke-width="19" stroke-linecap="round" opacity=".42" transform="translate(0 3)"/>
+  <path d="M276 242 L333 301" fill="none" stroke="url(#blade)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M282 248 L332 300" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2" stroke-linecap="round"/>
 
-  <!-- Finger loops -->
-  <circle cx="355" cy="194" r="39" fill="none" stroke="#a98aff" stroke-width="22" opacity=".5" filter="url(#soft)"/>
-  <circle cx="355" cy="194" r="35" fill="none" stroke="url(#edge)" stroke-width="15"/>
-  <circle cx="355" cy="194" r="27.5" fill="#110b2b"/>
-  <circle cx="356" cy="315" r="35" fill="none" stroke="#a98aff" stroke-width="22" opacity=".42" filter="url(#soft)"/>
-  <circle cx="356" cy="315" r="35" fill="none" stroke="url(#edge)" stroke-width="15"/>
-  <circle cx="356" cy="315" r="27.5" fill="#100a29"/>
+  <!-- Finger loops: clear hollow oval handles -->
+  <ellipse cx="355" cy="194" rx="34" ry="35" fill="none" stroke="#6c42bd" stroke-width="20" opacity=".35" filter="url(#soft)"/>
+  <ellipse cx="355" cy="194" rx="32" ry="33" fill="none" stroke="url(#edge)" stroke-width="14"/>
+  <ellipse cx="355" cy="194" rx="23.5" ry="24.5" fill="#100a29"/>
+  <path d="M333 171 Q345 158 359 162" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
 
-  <!-- Central pivot -->
-  <circle cx="276" cy="242" r="14" fill="#d8c9ff"/>
+  <ellipse cx="356" cy="315" rx="34" ry="35" fill="none" stroke="#6c42bd" stroke-width="20" opacity=".32" filter="url(#soft)"/>
+  <ellipse cx="356" cy="315" rx="32" ry="33" fill="none" stroke="url(#edge)" stroke-width="14"/>
+  <ellipse cx="356" cy="315" rx="23.5" ry="24.5" fill="#100a29"/>
+  <path d="M333 292 Q345 280 360 283" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Central screw joining the two blades -->
+  <circle cx="276" cy="242" r="14" fill="#bda4f5" stroke="#eee7ff" stroke-width="2"/>
   <circle cx="276" cy="242" r="8" fill="#f8f5ff"/>
-  <circle cx="272.5" cy="238.5" r="3" fill="#fff" opacity=".9"/>
+  <circle cx="272.5" cy="238.5" r="3" fill="#fff" opacity=".95"/>
 
   <!-- Wordmark -->
   <text x="256" y="467" text-anchor="middle"
