@@ -126,12 +126,12 @@
   <!-- Finger loops: clear hollow oval handles -->
   <ellipse cx="355" cy="194" rx="34" ry="35" fill="none" stroke="#6c42bd" stroke-width="20" opacity=".35" filter="url(#soft)"/>
   <ellipse cx="355" cy="194" rx="32" ry="33" fill="none" stroke="url(#edge)" stroke-width="14"/>
-  <ellipse cx="355" cy="194" rx="23.5" ry="24.5" fill="#100a29"/>
+  <ellipse cx="355" cy="194" rx="23.5" ry="24.5" fill="url(#face)"/>
   <path d="M333 171 Q345 158 359 162" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
 
   <ellipse cx="356" cy="315" rx="34" ry="35" fill="none" stroke="#6c42bd" stroke-width="20" opacity=".32" filter="url(#soft)"/>
   <ellipse cx="356" cy="315" rx="32" ry="33" fill="none" stroke="url(#edge)" stroke-width="14"/>
-  <ellipse cx="356" cy="315" rx="23.5" ry="24.5" fill="#100a29"/>
+  <ellipse cx="356" cy="315" rx="23.5" ry="24.5" fill="url(#face)"/>
   <path d="M333 292 Q345 280 360 283" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"/>
 
   <!-- Central screw joining the two blades -->
@@ -140,7 +140,9 @@
   <circle cx="272.5" cy="238.5" r="3" fill="#fff" opacity=".95"/>
 
   <!-- Wordmark -->
-  <text x="256" y="467" text-anchor="middle"
-        font-family="Arial, Helvetica, sans-serif" font-size="79"
-        font-weight="400" letter-spacing="-3.5" fill="#f8f7ff">Clippy</text>
+  <text x="256" y="465" text-anchor="middle"
+        font-family="Comic Neue, cursive" font-size="92"
+        font-weight="700" font-style="italic" letter-spacing="-2.8"
+        fill="#f8f7ff" stroke="#080611" stroke-width="5"
+        stroke-linejoin="round" paint-order="stroke fill">Clippy</text>
 </svg>
