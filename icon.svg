@@ -87,36 +87,32 @@
   <path d="M188 60 C174 62 167 76 167 98 L167 339 C167 358 175 371 190 377"
         fill="none" stroke="#8e5aff" stroke-opacity=".32" stroke-width="2"/>
 
-  <!-- Scissors: two distinct blades, shanks and finger loops -->
-  <!-- Upper blade, with a tapered point and a broad heel at the pivot -->
+  <!-- Scissors: long, pointed steel blades with crisp cutting edges -->
+  <!-- Upper blade: narrow needle-like tip, widening smoothly toward the pivot -->
   <path d="M276 242
-           C254 220 229 193 207 166
-           C196 153 187 140 183 131
-           C180 124 184 119 191 121
-           C202 124 216 138 230 153
-           C252 178 274 207 291 228
-           Z"
-        fill="#6f42c8" opacity=".48" transform="translate(0 4)"/>
-  <path d="M276 242
-           C254 220 229 193 207 166
-           C196 153 187 140 183 131
-           C180 124 184 119 191 121
-           C202 124 216 138 230 153
-           C252 178 274 207 291 228
-           C287 233 281 238 276 242Z"
+           L169 116
+           Q165 111 172 114
+           Q185 119 197 131
+           L292 228
+           Q285 237 276 242Z"
         fill="url(#blade)" stroke="#d8caff" stroke-width="2" stroke-linejoin="round"/>
-  <!-- Lower blade -->
+  <!-- Bright bevel along the sharpened upper cutting edge -->
+  <path d="M171 115 Q183 125 198 141 L282 233"
+        fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".96"/>
+  <path d="M179 121 L268 225" fill="none" stroke="#b9a6e8" stroke-width="1.2" opacity=".75"/>
+
+  <!-- Lower blade: a matching pointed blade opening down-left -->
   <path d="M276 242
-           C247 253 218 272 193 292
-           C180 303 169 312 160 314
-           C153 316 149 311 153 304
-           C159 293 175 279 191 267
-           C219 246 249 227 273 216
-           C276 224 277 234 276 242Z"
+           L143 315
+           Q137 319 140 311
+           Q145 297 159 284
+           L273 216
+           Q279 228 276 242Z"
         fill="url(#blade)" stroke="#d8caff" stroke-width="2" stroke-linejoin="round"/>
-  <!-- Polished cutting edges -->
-  <path d="M187 127 Q205 140 224 162" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M157 307 Q176 290 198 274" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Bright bevel along the sharpened lower cutting edge -->
+  <path d="M141 314 Q154 299 174 286 L278 226"
+        fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".96"/>
+  <path d="M151 307 L270 232" fill="none" stroke="#b9a6e8" stroke-width="1.2" opacity=".75"/>
 
   <!-- Upper shank and handle -->
   <path d="M276 242 L326 204" fill="none" stroke="#8c65d8" stroke-width="19" stroke-linecap="round" opacity=".45" transform="translate(0 3)"/>
