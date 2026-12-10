@@ -1,123 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
-<title id="title">Clippy</title>
-<desc id="desc">Glossy purple play-button app icon with crossed white scissors and the Clippy wordmark.</desc>
-<defs>
-  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#08051b"/><stop offset=".55" stop-color="#09051d"/><stop offset="1" stop-color="#10052c"/>
-  </linearGradient>
-  <linearGradient id="tileStroke" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#a500ff"/><stop offset=".48" stop-color="#4c18ff"/><stop offset="1" stop-color="#087dff"/>
-  </linearGradient>
-  <linearGradient id="body" x1=".08" y1=".02" x2=".88" y2=".98">
-    <stop offset="0" stop-color="#a66bff"/><stop offset=".18" stop-color="#662dff"/><stop offset=".53" stop-color="#8a16f4"/><stop offset=".82" stop-color="#5513d8"/><stop offset="1" stop-color="#251080"/>
-  </linearGradient>
-  <linearGradient id="leftBevel" x1="0" y1="0" x2="1" y2=".15">
-    <stop offset="0" stop-color="#fff8ff"/><stop offset=".18" stop-color="#e7c9ff"/><stop offset=".48" stop-color="#a35bff"/><stop offset="1" stop-color="#5b20df"/>
-  </linearGradient>
-  <linearGradient id="topBevel" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e3caff"/><stop offset=".68" stop-color="#a54bff"/><stop offset="1" stop-color="#5514d6"/>
-  </linearGradient>
-  <linearGradient id="blade" x1=".05" y1="0" x2=".85" y2="1">
-    <stop offset="0" stop-color="#fff"/><stop offset=".52" stop-color="#f3efff"/><stop offset="1" stop-color="#c8b8ff"/>
-  </linearGradient>
-  <linearGradient id="bladeEdge" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8e72dc"/>
-  </linearGradient>
-  <radialGradient id="gloss" cx=".15" cy=".05" r=".9">
-    <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </radialGradient>
-  <filter id="neon" x="-45%" y="-45%" width="190%" height="190%">
-    <feGaussianBlur stdDeviation="22" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <filter id="softShadow" x="-35%" y="-35%" width="170%" height="170%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feOffset dy="13" result="o"/>
-    <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
-    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101018"/>
+      <stop offset=".52" stop-color="#090713"/>
+      <stop offset="1" stop-color="#17072d"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="85%" cy="92%" r="65%">
+      <stop offset="0" stop-color="#4b00c9" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#17002d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5eaff"/>
+      <stop offset=".34" stop-color="#b77aff"/>
+      <stop offset=".72" stop-color="#861cff"/>
+      <stop offset="1" stop-color="#e5baff"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".15" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#3430e9"/>
+      <stop offset=".42" stop-color="#6115ed"/>
+      <stop offset=".78" stop-color="#920cff"/>
+      <stop offset="1" stop-color="#4210b8"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".35" stop-color="#e9dfff"/>
+      <stop offset=".7" stop-color="#bb8cff"/>
+      <stop offset="1" stop-color="#6e1be0"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#f6f1ff"/>
+      <stop offset="1" stop-color="#c9b8f5"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
 
-<!-- Rounded-square dark glass tile -->
-<rect width="1024" height="1024" rx="160" fill="url(#tile)"/>
-<rect x="8" y="8" width="1008" height="1008" rx="154" fill="none" stroke="url(#tileStroke)" stroke-width="9" opacity=".85" filter="url(#neon)"/>
+  <!-- Rounded app tile -->
+  <rect x="0" y="0" width="512" height="512" rx="66" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="512" rx="66" fill="url(#bgGlow)"/>
 
-<!-- The thick rounded play triangle -->
-<path d="M337 96
- C247 96 191 160 191 258
- L191 666
- C191 766 255 832 345 832
- C381 832 412 821 450 800
- L814 590
- C895 543 895 477 814 430
- L450 128
- C411 106 375 96 337 96Z"
- fill="url(#body)" stroke="#b78bff" stroke-width="8" filter="url(#neon)"/>
+  <!-- Soft purple illumination behind the mark -->
+  <path d="M145 48 Q168 29 195 44 L403 168 Q438 189 425 226 Q421 241 402 253 L192 381 Q151 406 127 372 Q117 358 117 337 L117 111 Q117 68 145 48Z"
+        fill="#7b19ff" opacity=".28" filter="url(#glow)"/>
 
-<!-- Deep inset face creates the raised, rounded triangular rim -->
-<path d="M340 151
- C278 151 244 195 244 265
- L244 657
- C244 724 285 774 349 774
- C375 774 399 765 430 748
- L785 543
- C830 517 830 501 785 475
- L430 270
- C397 251 371 151 340 151Z"
- fill="#170b63" opacity=".54"/>
+  <!-- Extruded left bevel of the play mark -->
+  <path d="M174 43
+           C143 43 126 66 126 99
+           L126 341
+           C126 374 148 396 179 396
+           C191 396 202 392 215 384
+           L411 264
+           C438 247 438 210 411 193
+           L215 54
+           C202 46 188 43 174 43Z"
+        fill="url(#side)" filter="url(#glow)"/>
+  <path d="M176 49
+           C149 49 132 69 132 101
+           L132 340
+           C132 368 150 389 178 389
+           C190 389 201 385 213 378
+           L406 260
+           C429 246 430 214 406 199
+           L213 60
+           C202 53 189 49 176 49Z"
+        fill="url(#edge)"/>
 
-<!-- Broad illuminated left bevel and curved lower return -->
-<path d="M337 99
- C251 99 197 162 197 259
- L197 665
- C197 760 258 825 345 825"
- fill="none" stroke="url(#leftBevel)" stroke-width="30" stroke-linecap="round"/>
+  <!-- Main inset triangular face -->
+  <path d="M180 57
+           C162 57 151 73 151 98
+           L151 339
+           C151 365 166 381 187 381
+           C196 381 205 378 216 371
+           L401 257
+           C424 243 424 216 401 202
+           L216 68
+           C205 61 193 57 180 57Z"
+        fill="url(#face)"/>
+  <path d="M180 57 C162 57 151 73 151 98 L151 339 C151 365 166 381 187 381"
+        fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M188 60 C174 62 167 76 167 98 L167 339 C167 358 175 371 190 377"
+        fill="none" stroke="#8e5aff" stroke-opacity=".32" stroke-width="2"/>
 
-<!-- Fine bright edge along the top diagonal -->
-<path d="M340 101 C379 101 409 116 451 140 L806 445"
- fill="none" stroke="url(#topBevel)" stroke-width="12" stroke-linecap="round" opacity=".95"/>
+  <!-- Scissor blades: upper blade -->
+  <path d="M276 240
+           L214 179
+           C202 167 193 157 187 149
+           C181 140 181 132 187 127
+           C193 121 203 123 213 131
+           C230 144 250 167 274 196
+           L299 225
+           C292 229 283 235 276 240Z"
+        fill="url(#blade)"/>
+  <!-- Lower blade -->
+  <path d="M276 246
+           C251 265 219 291 194 307
+           C181 315 171 316 165 310
+           C158 303 163 292 174 281
+           C194 261 231 237 266 218
+           L286 231Z"
+        fill="url(#blade)"/>
+  <!-- Subtle blade edge glints -->
+  <path d="M189 130 Q204 136 225 160" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M169 305 Q183 299 202 284" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
 
-<!-- Glossy inner reflection -->
-<path d="M340 124 C286 124 220 168 220 260 L220 651"
- fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".26"/>
-<path d="M222 670 C230 741 277 794 345 802"
- fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".2"/>
-<path d="M212 110 H815 V835 H212Z" fill="url(#gloss)" opacity=".45"/>
+  <!-- Scissor handle arms -->
+  <path d="M276 239 L327 203" fill="none" stroke="url(#blade)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M277 244 L333 301" fill="none" stroke="url(#blade)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M276 239 L327 203" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M277 244 L333 301" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/>
 
-<!-- Scissors, built as two distinct tapered blades and two ring handles -->
-<g filter="url(#softShadow)">
-  <!-- Blade pointing upper-left -->
-  <path d="M601 505
-   L425 294
-   C411 277 393 282 402 302
-   L558 533
-   C570 550 602 530 601 505Z"
-   fill="url(#blade)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
-  <!-- Blade pointing lower-left -->
-  <path d="M601 505
-   L405 654
-   C385 669 396 688 417 679
-   L628 541
-   C647 529 625 494 601 505Z"
-   fill="url(#blade)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Finger loops -->
+  <circle cx="355" cy="194" r="39" fill="none" stroke="#a98aff" stroke-width="22" opacity=".5" filter="url(#soft)"/>
+  <circle cx="355" cy="194" r="35" fill="none" stroke="url(#edge)" stroke-width="15"/>
+  <circle cx="355" cy="194" r="27.5" fill="#110b2b"/>
+  <circle cx="356" cy="315" r="35" fill="none" stroke="#a98aff" stroke-width="22" opacity=".42" filter="url(#soft)"/>
+  <circle cx="356" cy="315" r="35" fill="none" stroke="url(#edge)" stroke-width="15"/>
+  <circle cx="356" cy="315" r="27.5" fill="#100a29"/>
 
-  <!-- Arms from the pivot to the finger loops -->
-  <path d="M603 506 L690 421" fill="none" stroke="url(#blade)" stroke-width="37" stroke-linecap="round"/>
-  <path d="M603 506 L698 607" fill="none" stroke="url(#blade)" stroke-width="37" stroke-linecap="round"/>
+  <!-- Central pivot -->
+  <circle cx="276" cy="242" r="14" fill="#d8c9ff"/>
+  <circle cx="276" cy="242" r="8" fill="#f8f5ff"/>
+  <circle cx="272.5" cy="238.5" r="3" fill="#fff" opacity=".9"/>
 
-  <!-- Upper and lower finger loops -->
-  <circle cx="741" cy="368" r="70" fill="none" stroke="url(#blade)" stroke-width="37"/>
-  <circle cx="750" cy="675" r="70" fill="none" stroke="url(#blade)" stroke-width="37"/>
-
-  <!-- Subtle bright highlights on the rings -->
-  <path d="M700 321 A69 69 0 0 1 791 352" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-  <path d="M710 628 A69 69 0 0 1 800 659" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-
-  <!-- Central rivet -->
-  <circle cx="603" cy="506" r="25" fill="#8a69e8" stroke="#f9f6ff" stroke-width="8"/>
-  <circle cx="595" cy="498" r="7" fill="#fff" opacity=".9"/>
-</g>
-
-<!-- Wordmark -->
-<text x="512" y="958" text-anchor="middle"
- font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="700"
- letter-spacing="-9" fill="#fff">Clippy</text>
+  <!-- Wordmark -->
+  <text x="256" y="467" text-anchor="middle"
+        font-family="Arial, Helvetica, sans-serif" font-size="79"
+        font-weight="400" letter-spacing="-3.5" fill="#f8f7ff">Clippy</text>
 </svg>
