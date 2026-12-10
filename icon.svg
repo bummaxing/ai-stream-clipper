@@ -1,57 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
   <title id="title">Clippy app icon</title>
-  <desc id="desc">A glowing purple play button with white scissors on a dark rounded-square background.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#090812"/>
-      <stop offset="1" stop-color="#21105a"/>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070817"/>
+      <stop offset=".55" stop-color="#10052d"/>
+      <stop offset="1" stop-color="#080d29"/>
     </linearGradient>
-    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a98cff"/>
-      <stop offset=".52" stop-color="#6938f5"/>
-      <stop offset="1" stop-color="#3511a8"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#236bff"/>
+      <stop offset=".38" stop-color="#b52cff"/>
+      <stop offset=".72" stop-color="#5c22ff"/>
+      <stop offset="1" stop-color="#087dff"/>
     </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="13" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <linearGradient id="triangle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#236bff"/>
+      <stop offset=".48" stop-color="#8a20ff"/>
+      <stop offset="1" stop-color="#3c0bbd"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2edff"/>
+      <stop offset=".38" stop-color="#a68aff"/>
+      <stop offset="1" stop-color="#5b1ce9"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#eee9ff"/>
+      <stop offset="1" stop-color="#b9a8f4"/>
+    </linearGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
-      <feOffset dy="7" result="offset"/>
-      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/>
+      <feOffset dy="6" result="o"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
-  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bg)"/>
-  <rect x="13" y="13" width="486" height="486" rx="111" fill="none" stroke="#5830c8" stroke-opacity=".28" stroke-width="2"/>
+  <rect width="512" height="512" rx="82" fill="url(#background)"/>
+  <rect x="8" y="8" width="496" height="496" rx="76" fill="none" stroke="url(#rim)" stroke-width="3" opacity=".72"/>
 
-  <!-- Play-button mark -->
-  <path d="M190 94
-           C158 76 119 99 119 137
-           V375
-           C119 413 158 436 190 418
-           L400 299
-           C433 280 433 232 400 213
-           Z"
-        fill="#6c3cf3" opacity=".34" filter="url(#glow)"/>
-  <path d="M190 94
-           C158 76 119 99 119 137
-           V375
-           C119 413 158 436 190 418
-           L400 299
-           C433 280 433 232 400 213
-           Z"
-        fill="url(#play)" stroke="#b9a2ff" stroke-opacity=".8" stroke-width="7" filter="url(#shadow)"/>
+  <!-- Thick, rounded play-button body -->
+  <path d="M143 80
+           C108 80 88 107 88 145
+           V323
+           C88 361 111 389 145 389
+           C158 389 170 385 184 377
+           L389 264
+           C419 247 419 219 389 202
+           L184 91
+           C171 84 157 80 143 80Z"
+        fill="url(#triangle)" stroke="#b89aff" stroke-width="5" filter="url(#softGlow)"/>
+  <!-- Bright beveled left edge -->
+  <path d="M143 80 C108 80 88 107 88 145 V323 C88 361 111 389 145 389"
+        fill="none" stroke="url(#side)" stroke-width="17" stroke-linecap="round" opacity=".95"/>
+  <path d="M147 94 C122 94 105 114 105 146 V321 C105 350 120 372 146 375"
+        fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
 
-  <!-- Scissors, deliberately simplified for clarity at app-icon size -->
-  <g fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M239 254 L355 176"/>
-    <path d="M239 254 L354 334"/>
-    <circle cx="380" cy="157" r="35"/>
-    <circle cx="380" cy="353" r="35"/>
+  <!-- White scissors angled across the play symbol -->
+  <g filter="url(#drop)" stroke="url(#steel)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M179 157 L322 264" fill="none" stroke-width="29"/>
+    <path d="M170 292 L324 244" fill="none" stroke-width="29"/>
+    <circle cx="362" cy="210" r="34" fill="none" stroke-width="19"/>
+    <circle cx="367" cy="306" r="34" fill="none" stroke-width="19"/>
+    <circle cx="322" cy="254" r="11" fill="#c6b4ff" stroke="#f8f5ff" stroke-width="4"/>
   </g>
-  <circle cx="239" cy="254" r="13" fill="#e9e2ff"/>
-  <path d="M380 122 A35 35 0 0 1 415 157" fill="none" stroke="#d8ccff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-  <path d="M380 318 A35 35 0 0 1 415 353" fill="none" stroke="#d8ccff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M349 180 A30 30 0 0 1 389 203" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="4" stroke-linecap="round"/>
+  <path d="M354 278 A30 30 0 0 1 394 300" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="4" stroke-linecap="round"/>
+
+  <text x="256" y="464" text-anchor="middle"
+        font-family="Arial, Helvetica, sans-serif" font-size="76"
+        font-weight="700" letter-spacing="-4" fill="#fff">Clippy</text>
 </svg>
