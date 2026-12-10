@@ -133,13 +133,6 @@ main{max-width:1180px;padding:20px 24px 44px}
 .spin{flex:none;width:30px;height:30px;border-radius:50%;border:3.5px solid #3a1366;border-top-color:#19e6d4;border-right-color:#ff2d95;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .busy #cutNote,.busy .tms,.busy #rng,.busy #cutInfo,.busy #doCut,.busy .keep{display:none}
 #nx{text-align:center}
-input[type=range]{--l:0;--r:0;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:4px 0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-input[type=range]:focus{outline:none}input[type=range]:disabled{opacity:.45}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,transparent calc(7px + (100% - 14px) * var(--l)),#ff2d95 calc(7px + (100% - 14px) * var(--l)),#ff8a3d calc(7px + (100% - 14px) * var(--r)),transparent calc(7px + (100% - 14px) * var(--r))),#2b1050}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:26px;margin-top:-10px;border:0;border-radius:6px;background:linear-gradient(90deg,transparent 4px,rgba(255,255,255,.9) 4px 5px,transparent 5px 8px,rgba(255,255,255,.9) 8px 9px,transparent 9px),#ff2d95;box-shadow:0 1px 6px rgba(0,0,0,.55)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,transparent calc(7px + (100% - 14px) * var(--l)),#ff2d95 calc(7px + (100% - 14px) * var(--l)),#ff8a3d calc(7px + (100% - 14px) * var(--r)),transparent calc(7px + (100% - 14px) * var(--r))),#2b1050}
-input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radius:6px;background:linear-gradient(90deg,transparent 4px,rgba(255,255,255,.9) 4px 5px,transparent 5px 8px,rgba(255,255,255,.9) 8px 9px,transparent 9px),#ff2d95;box-shadow:0 1px 6px rgba(0,0,0,.55)}
-input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(255,45,149,.35)}
 </style>
 </head>
 <body><canvas id="mini" width="180" height="320" title="Live preview: drag to move it, tap to jump to the full preview"></canvas><main>
@@ -889,9 +882,6 @@ T.addEventListener('pointerdown',e=>{if(P.size>1)return;pan={x:e.clientX,s:w.scr
 T.addEventListener('pointermove',e=>{if(pan&&P.size<2)w.scrollLeft=pan.s-(e.clientX-pan.x)});
 ['pointerup','pointercancel'].forEach(n=>T.addEventListener(n,()=>{pan=null}));
 })();
-
-(()=>{const rs=e=>{const mn=+e.min||0,mx=+e.max||100,p=((+e.value)-mn)/((mx-mn)||1);let l=0,r=p;if(mn<0&&mx>0){const z=-mn/(mx-mn);l=Math.min(z,p);r=Math.max(z,p)}e.style.setProperty('--l',l);e.style.setProperty('--r',r)},all=()=>document.querySelectorAll('input[type=range]').forEach(rs);
-addEventListener('input',e=>{if(e.target&&e.target.type==='range')rs(e.target)},true);all();setInterval(()=>{if(!document.hidden)all()},400)})();
 
 (()=>{const main=document.querySelector('main'),P=[...main.querySelectorAll(':scope>.panel')],tx=e=>(e.querySelector('.step')||{}).textContent||'',by=n=>P.find(e=>tx(e).trim()===n),$=id=>document.getElementById(id);
 const S=[['vid','Choose your video','Pick the stream or clip you want shorts from.',0],['mom','Pick your moments (optional)','You can skip this and split evenly.',0],['lay','Layout','Drag the boxes on the preview.',1],['hook','Add a title and your name','A title for your shorts, and a watermark.',1],['cap','Add captions','Subtitles from the file, auto speech, or type your own.',1],['exp','Make your shorts','Check the size, then render. Keep this screen open.',0]];
