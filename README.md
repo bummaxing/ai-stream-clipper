@@ -1,2 +1,2 @@
 # clippy
-clipping made easy
+clipping made easy 👍
