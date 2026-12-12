@@ -479,13 +479,14 @@ async function mkvOpen(f){
   const rd=async(a,n)=>new Uint8Array(await f.slice(a,Math.min(f.size,a+n)).arrayBuffer());
   let h=await rd(0,64);const eh=mkEl(h,0);if(!eh||eh.id!==0x1A45DFA3)throw new Error('This is not a Matroska (MKV) file.');
   const he=eh.hs+eh.size,hdr=await rd(0,he);h=await rd(he,32);const sg=mkEl(h,0);if(!sg||sg.id!==MK.SEG)throw new Error('This MKV has no video data.');
-  const s0=he+sg.hs,s1=sg.unk?f.size:Math.min(f.size,s0+sg.size);let pos=s0,inf=new Uint8Array(0),trk=null;const cl=[];
+  const s0=he+sg.hs,s1=sg.unk?f.size:Math.min(f.size,s0+sg.size);let pos=s0,inf=new Uint8Array(0),trk=null;const cl=[],oth=[];
   while(pos+8<s1){const b=await rd(pos,64),el=mkEl(b,0);if(!el)break;
     if(el.unk&&el.id!==MK.CL)break;
     if(el.id===MK.CL&&el.unk)throw new Error('This MKV was saved in streaming style (no sizes), so it cannot be cut here. In OBS use File, Remux Recordings first.');
     const end=Math.min(f.size,pos+el.hs+el.size);
     if(el.id===MK.INFO)inf=(await rd(pos+el.hs,el.size));
     else if(el.id===MK.TRK)trk=await rd(pos+el.hs,el.size);
+    else if(el.id===0x1043A770||el.id===0x1941A469||el.id===0x1254C367)oth.push([pos,end]);
     else if(el.id===MK.CL){let q=el.hs,tc=null,d0=null;
       while(q<b.length){const x=mkEl(b,q);if(!x||x.unk||q+x.hs>b.length)break;
         if(x.id===MK.TC){if(q+x.hs+x.size>b.length)break;tc=mkUint(b,q+x.hs,x.size)}
@@ -505,7 +506,7 @@ async function mkvOpen(f){
   const tick=scale/1e9,last=cl[cl.length-1];
   if(!(dT>last.tc)){const b=await rd(last.s,last.e-last.s),P=mkParse(b,last.hs);let m=last.tc;P.out.forEach(x=>{m=Math.max(m,P.tc+x.rel)});dT=m+Math.round(.04/tick)}
   let a=0;cl.forEach(c=>{c.cum=a;a+=c.e-c.s});
-  return{f,mk:true,hdr,inf,trk,vt,tick,cl,durT:dT,dur:dT*tick}
+  return{f,mk:true,hdr,inf,trk,vt,tick,cl,durT:dT,dur:dT*tick,others:oth}
 }
 
 // Quick size estimate (cluster granularity) used by the sliders.
@@ -868,16 +869,93 @@ say((cancel?`Stopped after ${done} of ${segs.length} shorts.`:`Finished: ${done}
 catch(e){say('Could not render: '+e.message+' Try a smaller source video.')}
 finally{curIdx=-1;capG=[];pcmP=null;pcmKey='';busy=false;exOff();v.muted=false;$('render').disabled=false;$('cancel').classList.add('hidden');try{lock?.release()}catch(e){}draw()}});
 
+
+// ---- Fix audio for MKV: only the sound is converted; the new sound is slotted into the original file (nothing big is copied into memory) ----
+const Wcat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const Wbe=(n,l)=>{const o=new Uint8Array(l);for(let i=l-1;i>=0;i--){o[i]=n%256;n=Math.floor(n/256)}return o};
+const Widb=id=>{const a=[];while(id>0){a.unshift(id%256);id=Math.floor(id/256)}return Uint8Array.from(a)};
+const Wsz=n=>{let l=1;while(n>=Math.pow(2,7*l)-1)l++;const o=Wbe(n,l);o[0]|=0x80>>(l-1);return o};
+const Wsz8=n=>{const o=Wbe(n,8);o[0]=1;return o};
+const Wel=(id,a)=>{const c=Wcat(a);return Wcat([Widb(id),Wsz(c.length),c])};
+const Wufix=(id,n,l)=>Wcat([Widb(id),Wsz(l),Wbe(n,l)]);
+const Wumin=(id,n)=>{let l=1;while(n>=Math.pow(256,l))l++;return Wufix(id,n,l)};
+const Wstr=(id,s)=>Wel(id,[Uint8Array.from(s,c=>c.charCodeAt(0))]);
+function mkaRead(b){
+  const eh=mkEl(b,0);if(!eh||eh.id!==0x1A45DFA3)throw new Error('the converted sound could not be read');
+  const p=eh.hs+eh.size,sg=mkEl(b,p);if(!sg||sg.id!==MK.SEG)throw new Error('the converted sound is empty');
+  let q=p+sg.hs,scale=1e6,at=null;const end=sg.unk?b.length:Math.min(b.length,q+sg.size),blocks=[];
+  while(q<end){const el=mkEl(b,q);if(!el)break;const d=q+el.hs,e2=el.unk?end:Math.min(end,d+el.size);
+    if(el.id===MK.INFO){let z=d;while(z<e2){const w=mkEl(b,z);if(!w||w.unk)break;if(w.id===0x2AD7B1)scale=mkUint(b,z+w.hs,w.size)||1e6;z+=w.hs+w.size}}
+    else if(el.id===MK.TRK)at=mkTracks(b.subarray(d,e2)).find(t=>t.type===2);
+    else if(el.id===MK.CL){const cb=b.subarray(q,e2),P=mkParse(cb,el.hs);P.out.forEach(x=>{if(x.lace)throw new Error('the converted sound uses lacing');blocks.push({t:(P.tc+x.rel)*scale/1e9,d:cb.subarray(x.ps,x.pe)})})}
+    q=e2}
+  if(!at||!at.priv||!blocks.length)throw new Error('the converted sound has no audio');
+  return{at,blocks}}
+async function mkvAddAudio(f,mka){
+  const M=await mkvOpen(f),A=mkaRead(mka),C=M.cl,tk=M.tick,T=mkTracks(M.trk),nn=Math.max(0,...T.map(t=>t.num||0))+1;
+  let dl=0;{const old=T.find(t=>t.type===2);if(old)for(let i=0;i<Math.min(3,C.length);i++){const bf=new Uint8Array(await f.slice(C[i].s,C[i].e).arrayBuffer()),P=mkParse(bf,C[i].hs),x=P.out.find(q=>q.tr===old.num);if(x){dl=(P.tc+x.rel)*tk-A.blocks[0].t;break}}}
+  const rate=A.at.rate||48000,ch=A.at.ch||2,f64=new Uint8Array(8);new DataView(f64.buffer).setFloat64(0,rate);
+  const ents=[];{const t=M.trk;let p=0;while(p<t.length){const x=mkEl(t,p);if(!x||x.unk)break;const e2=p+x.hs+x.size;
+    if(x.id===0xAE){const kids=[];let q=p+x.hs,ty=0;while(q<e2){const y=mkEl(t,q);if(!y||y.unk)break;const de=q+y.hs+y.size;kids.push([y.id,t.slice(q,de)]);if(y.id===0x83)ty=mkUint(t,q+y.hs,y.size);q=de}
+      ents.push(ty===2?Wel(0xAE,kids.filter(k=>k[0]!==0x88).map(k=>k[1]).concat([Wumin(0x88,0)])):t.slice(p,e2))}else ents.push(t.slice(p,e2));
+    p=e2}}
+  ents.push(Wel(0xAE,[Wumin(0xD7,nn),Wumin(0x73C5,0x434C4950+nn),Wumin(0x83,2),Wumin(0x9C,0),Wumin(0x88,1),Wstr(0x86,'A_AAC'),Wel(0x63A2,[A.at.priv]),Wel(0xE1,[Wcat([Widb(0xB5),Wsz(8),f64]),Wumin(0x9F,ch)]),Wstr(0x536E,'AAC (converted)')]));
+  const trk=Wel(MK.TRK,ents),info=Wel(MK.INFO,[M.inf]),oth=M.others||[],othLen=oth.reduce((s,o)=>s+o[1]-o[0],0);
+  const tv=nn<127?Uint8Array.of(0x80|nn):Uint8Array.of(0x40|(nn>>8),nn&255);
+  const AB=A.blocks.map(b=>({t:Math.round((b.t+dl)/tk),d:b.d}));let ai=0;
+  const heads=[],tails=[];
+  C.forEach((c,i)=>{const nx=i+1<C.length?C[i+1].tc:Infinity,list=[];
+    while(ai<AB.length&&AB[ai].t<nx){const b=AB[ai++],rel=b.t-c.tc;if(rel>32767||rel<-32768)throw new Error('this video uses very long sections and cannot be repaired this way');
+      list.push(Wel(0xA3,[tv,Uint8Array.of((rel>>8)&255,rel&255),Uint8Array.of(b.f),b.d]))}
+    const ab=Wcat(list),t=Wumin(MK.TC,c.tc);tails.push(ab);heads.push(Wcat([Widb(MK.CL),Wsz(t.length+(c.e-c.d0)+ab.length),t]))});
+  const seek=(id,p)=>Wel(0x4DBB,[Wel(0x53AB,[Widb(id)]),Wufix(0x53AC,p,8)]),shOf=p=>Wel(0x114D9B74,[seek(MK.INFO,p[0]),seek(MK.TRK,p[1]),seek(MK.CUES,p[2])]);
+  const cue=(tc,p)=>Wel(0xBB,[Wufix(0xB3,tc,8),Wel(0xB7,[Wufix(0xF7,M.vt,4),Wufix(0xF1,p,8)])]),cuesOf=ps=>Wel(MK.CUES,C.map((c,i)=>cue(c.tc,ps[i])));
+  const shLen=shOf([0,0,0]).length,cuesLen=cuesOf(C.map(()=>0)).length,cStart=shLen+info.length+trk.length+othLen+cuesLen;
+  const pos=[];let off=cStart;C.forEach((c,i)=>{pos.push(off);off+=heads[i].length+(c.e-c.d0)+tails[i].length});
+  const parts=[M.hdr,Wcat([Widb(MK.SEG),Wsz8(off)]),shOf([shLen,shLen+info.length,shLen+info.length+trk.length+othLen]),info,trk];
+  oth.forEach(o=>parts.push(f.slice(o[0],o[1])));parts.push(cuesOf(pos));
+  C.forEach((c,i)=>{parts.push(heads[i],f.slice(c.d0,c.e),tails[i])});
+  return new File([new Blob(parts,{type:'video/x-matroska'})],f.name.replace(/\.[^.]+$/,'')+'_aac.mkv',{type:'video/x-matroska'})
+}
+
+// Fast Fix audio for MKV: pull only the sound out of the file, convert just that, then slot the new sound back in
+async function mkvSoundOnly(f,M,old,onP){
+  const C=M.cl,blocks=[];
+  for(let i=0;i<C.length;i++){const bf=new Uint8Array(await f.slice(C[i].s,C[i].e).arrayBuffer()),P=mkParse(bf,C[i].hs);
+    for(const x of P.out){if(x.tr!==old.num)continue;blocks.push({t:P.tc+x.rel,f:0x80|(bf[x.o+2]&0x06),d:bf.slice(x.ps,x.pe)})}
+    if(onP&&(i&7)===0)onP(i/C.length)}
+  if(!blocks.length)throw new Error('no sound found in this video');
+  let ent=null;{const t=M.trk;let p=0;while(p<t.length){const x=mkEl(t,p);if(!x||x.unk)break;const e2=p+x.hs+x.size;
+    if(x.id===0xAE){let q=p+x.hs;while(q<e2){const y=mkEl(t,q);if(!y||y.unk)break;if(y.id===0xD7&&mkUint(t,q+y.hs,y.size)===old.num)ent=t.slice(p,e2);q+=y.hs+y.size}}p=e2}}
+  if(!ent)throw new Error('sound track not found');
+  const nn=old.num,tv=nn<127?Uint8Array.of(0x80|nn):Uint8Array.of(0x40|(nn>>8),nn&255),span=Math.max(1,Math.round(5/M.tick)),parts=[Wel(MK.INFO,[M.inf]),Wel(MK.TRK,[ent])];
+  for(let gi=0;gi<blocks.length;){const t0=Math.max(0,blocks[gi].t),list=[Wumin(MK.TC,t0)];let gj=gi;
+    while(gj<blocks.length&&blocks[gj].t-t0<span){const b=blocks[gj++],rel=b.t-t0;if(rel>32767||rel<-32768)throw new Error('odd sound timing');list.push(Wel(0xA3,[tv,Uint8Array.of((rel>>8)&255,rel&255),Uint8Array.of(b.f),b.d]))}
+    parts.push(Wel(MK.CL,list));gi=gj}
+  const body=Wcat(parts);return Wcat([M.hdr,Widb(MK.SEG),Wsz8(body.length),body])}
+async function fixAudioFast(f,ff,say){
+  const M=await mkvOpen(f),T=mkTracks(M.trk),old=T.find(t=>t.type===2);if(!old||old.enc)throw new Error('no usable sound track');
+  const snd=await mkvSoundOnly(f,M,old,p=>say('Reading the sound… '+Math.round(p*100)+'%'));
+  say('Converting the sound…');await ff.writeFile('snd.mkv',snd);
+  const pg=({progress})=>{if(progress>=0&&progress<=1)say('Converting the sound… '+Math.round(progress*100)+'%')};ff.on('progress',pg);
+  try{const bs=['-i','snd.mkv','-vn','-c:a','aac'],tl=['-y','-b:a','160k','-ac','2','snd.mka'];let rc=await ff.exec([...bs,'-aac_coder','fast',...tl]);if(rc!==0)rc=await ff.exec([...bs,...tl]);
+    if(rc!==0)throw new Error('the converter could not process the sound');
+    const d=await ff.readFile('snd.mka');await ff.deleteFile('snd.mka').catch(()=>{});say('Adding the new sound to your video…');return await mkvAddAudio(f,d)}
+  finally{try{ff.off('progress',pg)}catch(e){}await ff.deleteFile('snd.mkv').catch(()=>{})}}
+
 const loadJs=u=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('could not download the converter, check your internet'));document.head.append(e)});
 let FFp=null;
 const getFF=()=>FFp||(FFp=(async()=>{const cdn='https://cdn.jsdelivr.net/npm/';await loadJs(cdn+'@ffmpeg/util@0.12.1/dist/umd/index.js');await loadJs(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');const{toBlobURL:tb}=FFmpegUtil;const toBlobURL=async(u,m)=>{try{const c=await caches.open('clippy-ff-v1');let r=await c.match(u);if(!r){r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r.clone())}return URL.createObjectURL(new Blob([await r.blob()],{type:m}))}catch(e){return tb(u,m)}};let last=null;
 for(const kind of['umd','esm']){const ff=new FFmpegWASM.FFmpeg();try{const core=cdn+'@ffmpeg/core@0.12.6/dist/'+kind+'/';
 await ff.load({coreURL:await toBlobURL(core+'ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(core+'ffmpeg-core.wasm','application/wasm'),classWorkerURL:await toBlobURL(cdn+'@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript')});return ff}catch(e){last=e;try{ff.terminate()}catch(e2){}}}
 throw last})().catch(e=>{FFp=null;throw e}));
-const FIXMAX=1024*1048576;
+const FIXMAX=1024*1048576,FIXMAXMKV=6*1024*1048576;
 $('fixAudio').addEventListener('click',async()=>{if(busy||cutBusy)return;const f=$('file').files[0],n=$('fixNote'),b=$('fixAudio');if(!f){n.textContent='Choose a video first.';return}
-if(f.size>FIXMAX){n.textContent='This file is over 1 GB, which is too big to convert on a phone.'+(isMan()?'':' Use the cut tool above to keep just the part you need, then press this again.');return}
+const hd4=new Uint8Array(await f.slice(0,4).arrayBuffer()),isMkvFile=hd4[0]===0x1A&&hd4[1]===0x45&&hd4[2]===0xDF&&hd4[3]===0xA3;
+if(f.size>(isMkvFile?FIXMAXMKV:FIXMAX)){n.textContent=isMkvFile?'This file is over 6 GB, which is too big to convert here.':'This file is over 1 GB, which is too big to convert on a phone.'+(isMan()?'':' Use the cut tool above to keep just the part you need, then press this again.');return}
 window.fixBusy=true;b.disabled=true;let ff=null,pg=null;const T0=performance.now(),el=()=>{const x=Math.round((performance.now()-T0)/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};let tL=0;try{v.pause()}catch(_){}try{n.textContent='Downloading the converter (about 30 MB, first time only)…'+(f.size>104857600?'\n\u26a0 Large file ('+mbs(f.size)+'): this can take several minutes and may slow your phone. Keep this screen open.':'');ff=await getFF();tL=performance.now()-T0;
+if(isMkvFile){try{const out=await fixAudioFast(f,ff,m=>{n.textContent=m+' · '+el()});swapSource(out);n.textContent='Done in '+el()+' (converter ready in '+Math.round(tL/1000)+' s). The sound is now AAC and the new video is loaded.'+(isMan()?'':' Run Find moments again.');return}
+catch(e){if(f.size>FIXMAX)throw e;n.textContent='Switching to the slower method…'}}
 const mkv=/\.mkv$/i.test(f.name),inn='in.'+((f.name.split('.').pop()||'mkv').replace(/[^\w]/g,'')||'mkv');pg=({progress})=>{if(progress>=0&&progress<=1)n.textContent='Converting the sound… '+Math.round(progress*100)+'% · '+el()+(f.size>104857600?'\n\u26a0 Large file ('+mbs(f.size)+'): this can take several minutes and may slow your phone. Keep this screen open.':'')};ff.on('progress',pg);
 n.textContent='Converting the sound…'+(f.size>104857600?'\n\u26a0 Large file ('+mbs(f.size)+'): this can take several minutes and may slow your phone. Keep this screen open.':'');let mnt=false;if(f.size>100*1048576)try{await ff.createDir('/fxin');await ff.mount('WORKERFS',{blobs:[{name:inn,data:f}]},'/fxin');mnt=true}catch(e){mnt=false;try{await ff.deleteDir('/fxin')}catch(e2){}}
 if(!mnt)await ff.writeFile(inn,new Uint8Array(await f.arrayBuffer()));const src=mnt?'/fxin/'+inn:inn;
