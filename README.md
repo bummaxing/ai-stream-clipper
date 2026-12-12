@@ -1,1 +1,2 @@
 # clippy
+clipping made easy
